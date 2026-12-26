@@ -1,12 +1,12 @@
 @import "tailwindcss";
 
 @theme {
-  --color-cream: #FFF8E8;
-  --color-ink: #161616;
-  --color-brutal-yellow: #FFDE38;
-  --color-brutal-lilac: #C3ACFF;
-  --color-brutal-pink: #FF85B5;
-  --color-brutal-mint: #93E8BC;
+  --color-cream: #F5EFE4;
+  --color-ink: #181615;
+  --color-brutal-yellow: #DFA026;
+  --color-brutal-lilac: #99C4D2;
+  --color-brutal-pink: #E8A87C;
+  --color-brutal-mint: #62B89A;
   --font-display: "Outfit", system-ui, -apple-system, sans-serif;
   --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -14,19 +14,28 @@
 
 :root {
   color-scheme: light;
-  background-color: #F6EFE2;
-  color: #111111;
+  background-color: #F5EFE4;
+  color: #181615;
   font-family: "DM Sans", system-ui, -apple-system, sans-serif;
-  --brutal-cream: #F6EFE2;
-  --brutal-paper: #FFFDF7;
-  --brutal-ink: #111111;
-  --brutal-yellow: #FFD60A;
-  --brutal-lime: #B8F229;
-  --brutal-orange: #FF6B1A;
-  --brutal-cobalt: #2563EB;
-  --brutal-sky: #22C3E6;
-  --brutal-mint: #5EEAA0;
-  --brutal-coral: #FF4238;
+  --brutal-cream: #F5EFE4;
+  --brutal-paper: #FFFCF7;
+  --brutal-sand: #DFD4C2;
+  --brutal-ink: #181615;
+  --brutal-muted: #4A443F;
+  --brutal-terracotta: #C85A32;
+  --brutal-crimson: #B83227;
+  --brutal-apricot: #E8A87C;
+  --brutal-ochre: #DFA026;
+  --brutal-copper: #8F4A2B;
+  --brutal-pine: #1E5641;
+  --brutal-sage: #7A9A6B;
+  --brutal-mint: #62B89A;
+  --brutal-olive: #A8BC44;
+  --brutal-petrol: #164452;
+  --brutal-cerulean: #2E7D9A;
+  --brutal-cornflower: #4B6CB7;
+  --brutal-glacier: #99C4D2;
+  --brutal-blush-pop: #DE8B7A;
 }
 
 html,
@@ -34,59 +43,71 @@ body {
   margin: 0;
   padding: 0;
   min-height: 100%;
-  background-color: #F6EFE2;
-  color: #111111;
+  background-color: #F5EFE4;
+  color: #181615;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Bold zine newsprint halftone grid canvas — zero gradients */
+/* Aged editorial newsprint halftone & fine grid canvas */
 .brutal-canvas {
-  background-color: #F6EFE2;
+  background-color: #F5EFE4;
   background-image:
-    radial-gradient(rgba(17, 17, 17, 0.16) 1.5px, transparent 1.5px),
-    linear-gradient(rgba(17, 17, 17, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(17, 17, 17, 0.035) 1px, transparent 1px);
+    radial-gradient(rgba(24, 22, 21, 0.11) 1.4px, transparent 1.4px),
+    linear-gradient(rgba(24, 22, 21, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(24, 22, 21, 0.03) 1px, transparent 1px);
   background-size: 24px 24px, 72px 72px, 72px 72px;
 }
 
-/* Signature comic-zine card elevation */
+/* Signature comic-editorial card elevation */
 .brutal-card {
-  border: 4px solid #111111;
+  border: 3.5px solid #181615;
   border-radius: 14px;
-  box-shadow: 7px 7px 0 0 #111111;
+  box-shadow: 6px 6px 0 0 #181615;
 }
 
 .brutal-card-cobalt {
-  border: 4px solid #111111;
+  border: 3.5px solid #181615;
   border-radius: 14px;
-  box-shadow: 7px 7px 0 0 #2563EB;
+  box-shadow: 6px 6px 0 0 #4B6CB7;
 }
 
 .brutal-card-orange {
-  border: 4px solid #111111;
+  border: 3.5px solid #181615;
   border-radius: 14px;
-  box-shadow: 7px 7px 0 0 #FF6B1A;
+  box-shadow: 6px 6px 0 0 #C85A32;
+}
+
+.brutal-card-petrol {
+  border: 3.5px solid #181615;
+  border-radius: 14px;
+  box-shadow: 6px 6px 0 0 #164452;
+}
+
+.brutal-card-pine {
+  border: 3.5px solid #181615;
+  border-radius: 14px;
+  box-shadow: 6px 6px 0 0 #1E5641;
 }
 
 .brutal-card-sm {
-  border: 3px solid #111111;
+  border: 3px solid #181615;
   border-radius: 12px;
-  box-shadow: 5px 5px 0 0 #111111;
+  box-shadow: 4px 4px 0 0 #181615;
 }
 
 .brutal-card-flat {
-  border: 3px solid #111111;
+  border: 3px solid #181615;
   border-radius: 12px;
 }
 
-/* Bold solid stripe accent motifs (Yellow, Lime, Orange, Sky, Cobalt) */
+/* Rich editorial diagonal stripe bands (distinct inks, zero highlighter glare) */
 .brutal-stripes {
   background-image: repeating-linear-gradient(
     -45deg,
-    #111111,
-    #111111 8px,
-    #FFD60A 8px,
-    #FFD60A 16px
+    #181615,
+    #181615 8px,
+    #DFA026 8px,
+    #DFA026 16px
   );
   background-size: 45px 45px;
 }
@@ -94,10 +115,10 @@ body {
 .brutal-stripes-lime {
   background-image: repeating-linear-gradient(
     -45deg,
-    #111111,
-    #111111 7px,
-    #B8F229 7px,
-    #B8F229 14px
+    #181615,
+    #181615 7px,
+    #A8BC44 7px,
+    #A8BC44 14px
   );
   background-size: 40px 40px;
 }
@@ -105,10 +126,21 @@ body {
 .brutal-stripes-orange {
   background-image: repeating-linear-gradient(
     -45deg,
-    #111111,
-    #111111 7px,
-    #FF6B1A 7px,
-    #FF6B1A 14px
+    #181615,
+    #181615 7px,
+    #C85A32 7px,
+    #C85A32 14px
+  );
+  background-size: 40px 40px;
+}
+
+.brutal-stripes-apricot {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #181615,
+    #181615 7px,
+    #E8A87C 7px,
+    #E8A87C 14px
   );
   background-size: 40px 40px;
 }
@@ -116,10 +148,10 @@ body {
 .brutal-stripes-sky {
   background-image: repeating-linear-gradient(
     -45deg,
-    #111111,
-    #111111 7px,
-    #22C3E6 7px,
-    #22C3E6 14px
+    #181615,
+    #181615 7px,
+    #99C4D2 7px,
+    #99C4D2 14px
   );
   background-size: 40px 40px;
 }
@@ -127,10 +159,10 @@ body {
 .brutal-stripes-cobalt {
   background-image: repeating-linear-gradient(
     -45deg,
-    #111111,
-    #111111 7px,
-    #2563EB 7px,
-    #2563EB 14px
+    #181615,
+    #181615 7px,
+    #4B6CB7 7px,
+    #4B6CB7 14px
   );
   background-size: 40px 40px;
 }
@@ -138,10 +170,43 @@ body {
 .brutal-stripes-mint {
   background-image: repeating-linear-gradient(
     -45deg,
-    #111111,
-    #111111 7px,
-    #5EEAA0 7px,
-    #5EEAA0 14px
+    #181615,
+    #181615 7px,
+    #62B89A 7px,
+    #62B89A 14px
+  );
+  background-size: 40px 40px;
+}
+
+.brutal-stripes-sage {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #181615,
+    #181615 7px,
+    #7A9A6B 7px,
+    #7A9A6B 14px
+  );
+  background-size: 40px 40px;
+}
+
+.brutal-stripes-copper {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #181615,
+    #181615 7px,
+    #8F4A2B 7px,
+    #8F4A2B 14px
+  );
+  background-size: 40px 40px;
+}
+
+.brutal-stripes-cerulean {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #181615,
+    #181615 7px,
+    #2E7D9A 7px,
+    #2E7D9A 14px
   );
   background-size: 40px 40px;
 }
@@ -149,10 +214,10 @@ body {
 .brutal-stripes-pink {
   background-image: repeating-linear-gradient(
     -45deg,
-    #111111,
-    #111111 7px,
-    #FF6B1A 7px,
-    #FF6B1A 14px
+    #181615,
+    #181615 7px,
+    #C85A32 7px,
+    #C85A32 14px
   );
   background-size: 40px 40px;
 }
@@ -160,16 +225,16 @@ body {
 .brutal-stripes-lilac {
   background-image: repeating-linear-gradient(
     -45deg,
-    #111111,
-    #111111 7px,
-    #22C3E6 7px,
-    #22C3E6 14px
+    #181615,
+    #181615 7px,
+    #4B6CB7 7px,
+    #4B6CB7 14px
   );
   background-size: 40px 40px;
 }
 
 .brutal-stripe-move {
-  animation: brutal-stripe-scroll 1.6s linear infinite;
+  animation: brutal-stripe-scroll 2.1s linear infinite;
 }
 
 @keyframes brutal-stripe-scroll {
@@ -179,9 +244,9 @@ body {
 
 /* Tactile comic button physics */
 .brutal-btn {
-  border: 3.5px solid #111111;
+  border: 3px solid #181615;
   border-radius: 13px;
-  box-shadow: 5px 5px 0 0 #111111;
+  box-shadow: 4.5px 4.5px 0 0 #181615;
   transition: transform 140ms cubic-bezier(0.34, 1.56, 0.64, 1),
     box-shadow 140ms cubic-bezier(0.34, 1.56, 0.64, 1),
     background-color 120ms ease;
@@ -189,12 +254,12 @@ body {
 
 .brutal-btn:hover:not(:disabled) {
   transform: translate(-1.5px, -1.5px);
-  box-shadow: 7px 7px 0 0 #111111;
+  box-shadow: 6px 6px 0 0 #181615;
 }
 
 .brutal-btn:active:not(:disabled) {
-  transform: translate(4px, 4px);
-  box-shadow: 1px 1px 0 0 #111111;
+  transform: translate(3.5px, 3.5px);
+  box-shadow: 1px 1px 0 0 #181615;
 }
 
 .brutal-btn:disabled {
@@ -203,57 +268,57 @@ body {
 }
 
 .brutal-option {
-  border: 3.5px solid #111111;
+  border: 3px solid #181615;
   border-radius: 13px;
-  box-shadow: 5px 5px 0 0 #111111;
+  box-shadow: 4.5px 4.5px 0 0 #181615;
   transition: transform 140ms cubic-bezier(0.34, 1.56, 0.64, 1),
     box-shadow 140ms cubic-bezier(0.34, 1.56, 0.64, 1),
     background-color 120ms ease;
 }
 
 .brutal-option:hover:not(.brutal-option-selected) {
-  background-color: #FFF3B0;
+  background-color: #EFE6D8;
   transform: translate(-1.5px, -1.5px);
-  box-shadow: 7px 7px 0 0 #111111;
+  box-shadow: 6px 6px 0 0 #181615;
 }
 
 .brutal-option:active {
-  transform: translate(3.5px, 3.5px);
-  box-shadow: 1.5px 1.5px 0 0 #111111;
+  transform: translate(3px, 3px);
+  box-shadow: 1.5px 1.5px 0 0 #181615;
 }
 
 .brutal-option-selected {
-  background-color: #B8F229;
-  transform: translate(2.5px, 2.5px);
-  box-shadow: 2.5px 2.5px 0 0 #111111;
+  background-color: #99C4D2;
+  transform: translate(2px, 2px);
+  box-shadow: 2.5px 2.5px 0 0 #181615;
 }
 
 .brutal-input {
-  border: 3.5px solid #111111;
+  border: 3px solid #181615;
   border-radius: 13px;
-  background-color: #FFFFFF;
-  color: #111111;
-  box-shadow: 5px 5px 0 0 #111111;
+  background-color: #FFFCF7;
+  color: #181615;
+  box-shadow: 4.5px 4.5px 0 0 #181615;
   transition: box-shadow 130ms ease, transform 130ms ease, background-color 120ms ease;
 }
 
 .brutal-input:focus-visible {
-  outline: 3px solid #2563EB;
+  outline: 3px solid #2E7D9A;
   outline-offset: 3px;
   background-color: #FFFFFF;
 }
 
 .brutal-focus:focus-visible {
-  outline: 3px solid #2563EB;
+  outline: 3px solid #2E7D9A;
   outline-offset: 3px;
 }
 
 /* Framed C code window with crisp ink bar */
 .brutal-code-shell {
-  border: 4px solid #111111;
+  border: 3.5px solid #181615;
   border-radius: 14px;
-  background-color: #FFFFFF;
-  box-shadow: 6px 6px 0 0 #111111;
+  background-color: #FFFCF7;
+  box-shadow: 6px 6px 0 0 #181615;
   overflow: hidden;
 }
 
@@ -266,9 +331,9 @@ body {
 }
 
 .brutal-code {
-  border: 3px solid #111111;
+  border: 3px solid #181615;
   border-radius: 12px;
-  background-color: #FFFFFF;
+  background-color: #FFFCF7;
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 14px;
   line-height: 1.6;
@@ -277,31 +342,15 @@ body {
 }
 
 .brutal-stamp {
-  border: 3px solid #111111;
+  border: 3px solid #181615;
   border-radius: 9px;
-  box-shadow: 3.5px 3.5px 0 0 #111111;
+  box-shadow: 3px 3px 0 0 #181615;
 }
 
 /* Sleek comic zine outlined display headline */
 .brutal-text-outline {
-  -webkit-text-stroke: 2.2px #111111;
-  text-shadow: 4px 4px 0 #111111;
-}
-
-/* Kinetic marquee ticker tape */
-.brutal-marquee-track {
-  display: flex;
-  width: max-content;
-  animation: brutal-marquee-slide 22s linear infinite;
-}
-
-.brutal-marquee-wrap:hover .brutal-marquee-track {
-  animation-play-state: paused;
-}
-
-@keyframes brutal-marquee-slide {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+  -webkit-text-stroke: 2px #181615;
+  text-shadow: 3.5px 3.5px 0 #181615;
 }
 
 /* Sleek spring entrances & idle micro-animations */
@@ -458,7 +507,6 @@ body {
   .mascot-eye,
   .mascot-arm-wave,
   .mascot-sparkle,
-  .brutal-marquee-track,
   .brutal-stripe-move,
   .brutal-pop-in,
   .brutal-expand,

@@ -31,13 +31,13 @@ interface ResultsScreenProps {
 function statusBadgeStyle(status: GradeStatus): string {
   switch (status) {
     case 'Correct':
-      return 'bg-[#B8F229] text-[#111111]';
+      return 'bg-[#7A9A6B] text-[#181615]';
     case 'Partial':
-      return 'bg-[#FFD60A] text-[#111111]';
+      return 'bg-[#DFA026] text-[#181615]';
     case 'Incorrect':
-      return 'bg-[#FF6B1A] text-[#111111]';
+      return 'bg-[#B83227] text-[#FFFCF7]';
     case 'Unanswered':
-      return 'bg-[#22C3E6] text-[#111111]';
+      return 'bg-[#2E7D9A] text-[#FFFCF7]';
   }
 }
 
@@ -107,7 +107,7 @@ export function ResultsScreen({
         {storageWarning && (
           <div
             role="alert"
-            className="brutal-card-sm w-full bg-[#FF4238] text-white p-4 text-[15px] font-extrabold"
+            className="brutal-card-sm w-full bg-[#B83227] text-[#FFFCF7] p-4 text-[15px] font-extrabold"
           >
             {storageWarning}
           </div>
@@ -118,7 +118,7 @@ export function ResultsScreen({
             <button
               type="button"
               onClick={onBackToHub}
-              className="brutal-btn brutal-focus min-h-[48px] px-4 bg-white font-display font-extrabold text-[15px] text-[#111111] flex items-center gap-2 cursor-pointer"
+              className="brutal-btn brutal-focus min-h-[48px] px-4 bg-[#DFD4C2] font-display font-extrabold text-[15px] text-[#181615] flex items-center gap-2 cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4 stroke-[3]" aria-hidden="true" />
               <span>Back to Tests</span>
@@ -127,7 +127,7 @@ export function ResultsScreen({
               <button
                 type="button"
                 onClick={onPracticeAgain}
-                className="brutal-btn brutal-focus min-h-[48px] px-4 bg-[#B8F229] font-display font-extrabold text-[15px] text-[#111111] flex items-center gap-2 cursor-pointer"
+                className="brutal-btn brutal-focus min-h-[48px] px-4 bg-[#62B89A] font-display font-extrabold text-[15px] text-[#181615] flex items-center gap-2 cursor-pointer"
               >
                 <RefreshCw className="w-4 h-4 stroke-[2.8]" aria-hidden="true" />
                 <span>Practice Again</span>
@@ -136,19 +136,18 @@ export function ResultsScreen({
           </div>
         )}
 
-        {/* Arcade victory poster summary card */}
-        <section className="brutal-pop-in brutal-card bg-[#FFD60A] overflow-visible relative">
+        {/* Editorial victory poster summary card — Midnight Petrol Teal */}
+        <section className="brutal-pop-in brutal-card bg-[#164452] overflow-visible relative">
           <BrutalStickerBurst
-            bg="#FF6B1A"
-            textColor="#111111"
+            bg="#C85A32"
+            textColor="#FFFCF7"
             size={64}
             className="hidden sm:flex absolute -top-5 -right-4 z-20"
           >
             DONE!
           </BrutalStickerBurst>
-          <div className="h-4 w-full rounded-t-[10px] brutal-stripes-cobalt brutal-stripe-move border-b-[4px] border-[#111111]" aria-hidden="true" />
+          <div className="h-3.5 w-full rounded-t-[10px] brutal-stripes-apricot brutal-stripe-move border-b-[3.5px] border-[#181615]" aria-hidden="true" />
           <div className="p-5 sm:p-7 flex flex-col gap-5">
-            {/* Celebration Mascot Trio */}
             <div className="flex items-center gap-2 -mb-2">
               <BrutalRobotMascot size={50} className="brutal-float-a" />
               <BrutalCoolCat size={48} className="brutal-float-b" />
@@ -158,28 +157,28 @@ export function ResultsScreen({
             <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
               <div className="flex flex-col gap-1.5 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="brutal-stamp bg-white px-2.5 py-0.5 font-mono font-extrabold text-[11px] uppercase text-[#111111]">
+                  <span className="brutal-stamp bg-[#DFD4C2] px-2.5 py-0.5 font-mono font-extrabold text-[11px] uppercase text-[#181615]">
                     {modeLabel ?? 'Final report'}
                   </span>
                   {testTitle && (
-                    <span className="brutal-stamp bg-[#22C3E6] px-2.5 py-0.5 font-mono font-extrabold text-[11px] uppercase text-[#111111]">
+                    <span className="brutal-stamp bg-[#62B89A] px-2.5 py-0.5 font-mono font-extrabold text-[11px] uppercase text-[#181615]">
                       {testTitle}
                     </span>
                   )}
                 </div>
-                <h1 className="font-display font-extrabold text-[30px] sm:text-[38px] leading-[1.08] tracking-tight text-[#111111] break-words m-0">
+                <h1 className="font-display font-extrabold text-[30px] sm:text-[38px] leading-[1.08] tracking-tight text-[#FFFCF7] break-words m-0">
                   {name}
                 </h1>
-                <p className="font-sans text-[15px] font-bold text-[#111111]/80 m-0">
+                <p className="font-sans text-[15px] font-bold text-[#F5EFE4]/85 m-0">
                   Submitted {formatSubmissionTimestamp(submittedAt)}
                 </p>
               </div>
 
-              <div className="bg-white border-[4px] border-[#111111] rounded-[14px] shadow-[5px_5px_0_0_#2563EB] px-5 py-3.5 flex sm:flex-col items-center justify-between gap-2 sm:gap-1 shrink-0 sm:rotate-2">
-                <span className="font-display font-extrabold text-[34px] leading-none text-[#111111] tabular-nums">
+              <div className="bg-[#FFFCF7] border-[3.5px] border-[#181615] rounded-[14px] shadow-[5px_5px_0_0_#99C4D2] px-5 py-3.5 flex sm:flex-col items-center justify-between gap-2 sm:gap-1 shrink-0 sm:rotate-2">
+                <span className="font-display font-extrabold text-[34px] leading-none text-[#181615] tabular-nums">
                   {grading.totalScore} / {grading.maxScore}
                 </span>
-                <span className="bg-[#B8F229] border-[3px] border-[#111111] rounded-[8px] px-2.5 py-0.5 font-display font-extrabold text-[17px] text-[#111111] tabular-nums">
+                <span className="bg-[#A8BC44] border-[2.5px] border-[#181615] rounded-[8px] px-2.5 py-0.5 font-display font-extrabold text-[17px] text-[#181615] tabular-nums">
                   {grading.percentage.toFixed(1)}%
                 </span>
               </div>
@@ -189,7 +188,7 @@ export function ResultsScreen({
               type="button"
               onClick={handleDownloadPdf}
               disabled={downloading}
-              className="brutal-btn brutal-focus w-full min-h-[60px] bg-white text-[#161616] font-display font-extrabold text-[20px] flex items-center justify-center gap-2.5 cursor-pointer"
+              className="brutal-btn brutal-focus w-full min-h-[60px] bg-[#FFFCF7] text-[#181615] font-display font-extrabold text-[20px] flex items-center justify-center gap-2.5 cursor-pointer"
             >
               <Download className="w-6 h-6 stroke-[3]" aria-hidden="true" />
               <span>{downloading ? 'Preparing PDF...' : 'Download PDF'}</span>
@@ -198,7 +197,7 @@ export function ResultsScreen({
             {pdfError && (
               <p
                 role="alert"
-                className="brutal-card-sm text-[15px] font-extrabold text-white bg-[#FF4238] px-4 py-2.5 m-0"
+                className="brutal-card-sm text-[15px] font-extrabold text-[#FFFCF7] bg-[#B83227] px-4 py-2.5 m-0"
               >
                 {pdfError}
               </p>
@@ -206,46 +205,46 @@ export function ResultsScreen({
           </div>
         </section>
 
-        {/* 4-column status count strip */}
+        {/* 4-column rich editorial status count strip */}
         <section className="grid grid-cols-2 sm:grid-cols-4 gap-3" aria-label="Score summary counts">
           {([
-            ['Correct', '#B8F229'],
-            ['Partial', '#FFD60A'],
-            ['Incorrect', '#FF6B1A'],
-            ['Unanswered', '#22C3E6'],
-          ] as Array<[GradeStatus, string]>).map(([label, hex]) => (
+            ['Correct', '#7A9A6B', '#181615'],
+            ['Partial', '#DFA026', '#181615'],
+            ['Incorrect', '#B83227', '#FFFCF7'],
+            ['Unanswered', '#2E7D9A', '#FFFCF7'],
+          ] as Array<[GradeStatus, string, string]>).map(([label, hex, ink]) => (
             <div
               key={label}
               className="brutal-card-sm px-3.5 py-3 flex flex-col items-start gap-0.5"
-              style={{ backgroundColor: hex }}
+              style={{ backgroundColor: hex, color: ink }}
             >
-              <span className="font-display font-extrabold text-[28px] leading-none text-[#161616] tabular-nums">
+              <span className="font-display font-extrabold text-[28px] leading-none tabular-nums">
                 {countByStatus(label)}
               </span>
-              <span className="font-display font-bold text-[13px] text-[#161616]">
+              <span className="font-display font-bold text-[13px]">
                 {label}
               </span>
             </div>
           ))}
         </section>
 
-        {/* Full breakdown of all 19 questions in order */}
+        {/* Full breakdown of all questions in order */}
         <section className="flex flex-col gap-6 pb-8" aria-label="Question breakdown">
           {grading.results.map((result: GradedQuestionResult) => (
             <article
               key={result.questionId}
-              className="brutal-card bg-white overflow-hidden flex flex-col"
+              className="brutal-card bg-[#FFFCF7] overflow-hidden flex flex-col"
             >
               {/* Status header band */}
               <div
-                className={`px-4 sm:px-5 py-3 border-b-[4px] border-[#161616] flex items-center justify-between gap-3 ${statusBadgeStyle(
+                className={`px-4 sm:px-5 py-3 border-b-[3.5px] border-[#181615] flex items-center justify-between gap-3 ${statusBadgeStyle(
                   result.status
                 )}`}
               >
-                <span className="font-display font-extrabold text-[17px] text-[#161616]">
+                <span className="font-display font-extrabold text-[17px]">
                   Q{result.number} &middot; {result.status}
                 </span>
-                <span className="bg-white border-[3px] border-[#161616] rounded-[8px] px-2.5 py-0.5 font-display font-extrabold text-[14px] text-[#161616] tabular-nums">
+                <span className="bg-[#FFFCF7] border-[2.5px] border-[#181615] rounded-[8px] px-2.5 py-0.5 font-display font-extrabold text-[14px] text-[#181615] tabular-nums">
                   {result.earned} / {formatMarksLabel(result.max)}
                 </span>
               </div>
@@ -327,14 +326,14 @@ export function ResultsScreen({
                         className="border-[3px] border-[#161616] rounded-[12px] overflow-hidden"
                       >
                         <div
-                          className={`px-3.5 py-2 border-b-[3px] border-[#161616] flex items-center justify-between gap-2 ${statusBadgeStyle(
+                          className={`px-3.5 py-2 border-b-[3px] border-[#181615] flex items-center justify-between gap-2 ${statusBadgeStyle(
                             sub.status
                           )}`}
                         >
-                          <span className="font-display font-extrabold text-[14px] text-[#161616]">
+                          <span className="font-display font-extrabold text-[14px]">
                             {sub.label} &middot; {sub.status}
                           </span>
-                          <span className="font-display font-extrabold text-[14px] text-[#161616] tabular-nums">
+                          <span className="font-display font-extrabold text-[14px] tabular-nums">
                             {sub.earned} / {sub.max}
                           </span>
                         </div>

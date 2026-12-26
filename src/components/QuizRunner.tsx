@@ -206,8 +206,8 @@ export function QuizRunner({
             ? `w-full border-b-[3px] border-[#5B21B6] px-3.5 sm:px-5 py-2 flex items-center justify-between gap-2 ${
                 mode === 'practice' ? 'bg-[#7CE8FF]' : 'bg-[#D9B8FF]'
               }`
-            : `w-full border-b-[4px] border-[#111111] px-4 py-2 flex items-center justify-between gap-2 ${
-                mode === 'practice' ? 'bg-[#22C3E6]' : 'bg-[#FFD60A]'
+            : `w-full border-b-[3.5px] border-[#181615] px-4 py-2 flex items-center justify-between gap-2 ${
+                mode === 'practice' ? 'bg-[#99C4D2]' : 'bg-[#E8A87C]'
               }`
         }
       >

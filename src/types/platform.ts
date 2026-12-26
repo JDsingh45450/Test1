@@ -19,11 +19,11 @@ export type AvatarPresetId = 'panda' | 'fox' | 'cat' | 'frog' | 'shiba';
 export type AvatarType = 'preset' | 'custom' | 'google';
 
 export const AVATAR_PRESETS: Array<{ id: AvatarPresetId; label: string; bg: string }> = [
-  { id: 'panda', label: 'Panda', bg: '#93E8BC' },
-  { id: 'fox', label: 'Fox', bg: '#FFDE38' },
-  { id: 'cat', label: 'Cat', bg: '#C3ACFF' },
-  { id: 'frog', label: 'Frog', bg: '#93E8BC' },
-  { id: 'shiba', label: 'Shiba', bg: '#FF85B5' },
+  { id: 'panda', label: 'Panda', bg: '#62B89A' },
+  { id: 'fox', label: 'Fox', bg: '#E8A87C' },
+  { id: 'cat', label: 'Cat', bg: '#99C4D2' },
+  { id: 'frog', label: 'Frog', bg: '#7A9A6B' },
+  { id: 'shiba', label: 'Shiba', bg: '#DFA026' },
 ];
 
 export interface UserProfile {

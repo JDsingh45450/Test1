@@ -44,11 +44,11 @@ function BlankBox({
 }) {
   const inputId = `${idPrefix}-${id}`;
   return (
-    <div className="w-full bg-[#FFD60A] border-[3px] border-[#161616] rounded-[12px] overflow-hidden">
-      <div className="bg-[#161616] px-3 py-1 flex items-center justify-between">
+    <div className="w-full bg-[#DFD4C2] border-[3px] border-[#181615] rounded-[12px] overflow-hidden">
+      <div className="bg-[#164452] px-3 py-1 flex items-center justify-between border-b-[2px] border-[#181615]">
         <label
           htmlFor={readOnly ? undefined : inputId}
-          className="font-display font-extrabold text-[13px] text-[#FFD60A]"
+          className="font-display font-extrabold text-[13px] text-[#F5EFE4]"
         >
           Blank ({label})
         </label>
@@ -141,21 +141,21 @@ export function PipelineDiagram({
       }`}
       aria-label="Compilation pipeline diagram with five blanks"
     >
-      <div className="bg-[#161616] px-4 py-2 flex items-center justify-between gap-2">
-        <span className="font-mono font-bold text-[12px] text-[#FFF8E8] tracking-wide">
+      <div className="bg-[#164452] px-4 py-2 flex items-center justify-between gap-2 border-b-[3px] border-[#181615]">
+        <span className="font-mono font-bold text-[12px] text-[#F5EFE4] tracking-wide">
           build_pipeline_diagram
         </span>
         <div className="flex items-center gap-1.5" aria-hidden="true">
-          <span className="w-3 h-3 bg-[#FF6B1A] border-2 border-[#FFF8E8] rounded-[2px] block" />
-          <span className="w-3 h-3 bg-[#FFD60A] border-2 border-[#FFF8E8] rounded-[2px] block" />
-          <span className="w-3 h-3 bg-[#B8F229] border-2 border-[#FFF8E8] rounded-[2px] block" />
+          <span className="w-3 h-3 bg-[#C85A32] border-2 border-[#F5EFE4] rounded-[2px] block" />
+          <span className="w-3 h-3 bg-[#DFA026] border-2 border-[#F5EFE4] rounded-[2px] block" />
+          <span className="w-3 h-3 bg-[#A8BC44] border-2 border-[#F5EFE4] rounded-[2px] block" />
         </div>
       </div>
 
       <div className="p-3.5 sm:p-5 flex flex-col gap-1">
         {/* 1. Source Program */}
         <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_32px_minmax(0,0.95fr)] items-center">
-          <StaticNode label="Source Program" bg="bg-[#5EEAA0]" />
+          <StaticNode label="Source Program" bg="bg-[#62B89A]" />
           <div className="hidden md:block" />
           <div className="hidden md:block" />
         </div>
@@ -236,7 +236,7 @@ export function PipelineDiagram({
               onChange={onChange}
               readOnly={readOnly}
               idPrefix={idPrefix}
-              accentClass="bg-[#FF6B1A]"
+              accentClass="bg-[#E8A87C]"
             />
           </div>
         </div>
@@ -273,7 +273,7 @@ export function PipelineDiagram({
               onChange={onChange}
               readOnly={readOnly}
               idPrefix={idPrefix}
-              accentClass="bg-[#22C3E6]"
+              accentClass="bg-[#99C4D2]"
             />
           </div>
         </div>

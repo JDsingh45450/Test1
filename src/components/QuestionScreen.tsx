@@ -30,9 +30,9 @@ interface QuestionScreenProps {
 function CodeWindow({
   code,
   label = 'program.c',
-  barBg = '#111111',
-  barText = '#FFD60A',
-  shadowHex = '#2563EB',
+  barBg = '#164452',
+  barText = '#F5EFE4',
+  shadowHex = '#7A9A6B',
 }: {
   code: string;
   label?: string;
@@ -46,13 +46,13 @@ function CodeWindow({
       style={{ boxShadow: `6px 6px 0 0 ${shadowHex}` }}
     >
       <div
-        className="px-3.5 py-2 border-b-[3.5px] border-[#111111] flex items-center justify-between gap-3"
+        className="px-3.5 py-2 border-b-[3.5px] border-[#181615] flex items-center justify-between gap-3"
         style={{ backgroundColor: barBg }}
       >
         <div className="flex items-center gap-1.5" aria-hidden="true">
-          <span className="w-3.5 h-3.5 bg-[#FF6B1A] border-2 border-[#111111] rounded-[3px] block" />
-          <span className="w-3.5 h-3.5 bg-[#FFD60A] border-2 border-[#111111] rounded-[3px] block" />
-          <span className="w-3.5 h-3.5 bg-[#B8F229] border-2 border-[#111111] rounded-[3px] block" />
+          <span className="w-3.5 h-3.5 bg-[#C85A32] border-2 border-[#181615] rounded-[3px] block" />
+          <span className="w-3.5 h-3.5 bg-[#DFA026] border-2 border-[#181615] rounded-[3px] block" />
+          <span className="w-3.5 h-3.5 bg-[#7A9A6B] border-2 border-[#181615] rounded-[3px] block" />
         </div>
         <span
           className="font-mono font-extrabold text-[12px] tracking-wide"
@@ -173,7 +173,7 @@ export function QuestionScreen({
         {storageError && (
           <div
             role="alert"
-            className="brutal-card-sm w-full bg-[#FF4238] text-white p-3.5 text-[15px] font-extrabold"
+            className="brutal-card-sm w-full bg-[#B83227] text-[#FFFCF7] p-3.5 text-[15px] font-extrabold"
           >
             {storageError}
           </div>
@@ -238,9 +238,9 @@ export function QuestionScreen({
             <CodeWindow
               code={question.command}
               label="terminal"
-              barBg="#2563EB"
-              barText="#FFD60A"
-              shadowHex="#111111"
+              barBg="#1E5641"
+              barText="#F5EFE4"
+              shadowHex="#181615"
             />
           )}
 
@@ -305,7 +305,7 @@ export function QuestionScreen({
                 <p
                   id={`fill-error-${question.id}`}
                   role="alert"
-                  className="brutal-card-sm text-[15px] font-extrabold text-white bg-[#FF4238] px-4 py-2.5 m-0"
+                  className="brutal-card-sm text-[15px] font-extrabold text-[#FFFCF7] bg-[#B83227] px-4 py-2.5 m-0"
                 >
                   {fillError}
                 </p>
@@ -348,12 +348,12 @@ export function QuestionScreen({
                         role="tab"
                         aria-selected={isActive}
                         onClick={() => onChangeSubpart(idx)}
-                        className={`brutal-focus min-h-[48px] min-w-[58px] px-3.5 rounded-[12px] border-[3px] border-[#111111] font-mono font-bold text-[15px] tabular-nums cursor-pointer transition-transform active:translate-x-[2px] active:translate-y-[2px] ${
+                        className={`brutal-focus min-h-[48px] min-w-[58px] px-3.5 rounded-[12px] border-[3px] border-[#181615] font-mono font-bold text-[15px] tabular-nums cursor-pointer transition-transform active:translate-x-[2px] active:translate-y-[2px] ${
                           isActive
-                            ? 'bg-[#FFD60A] shadow-[4px_4px_0_0_#111111]'
+                            ? 'bg-[#C85A32] text-[#FFFCF7] shadow-[4px_4px_0_0_#181615]'
                             : answered
-                              ? 'bg-[#22C3E6] shadow-[3px_3px_0_0_#111111]'
-                              : 'bg-white shadow-[3px_3px_0_0_#111111]'
+                              ? 'bg-[#7A9A6B] text-[#181615] shadow-[3px_3px_0_0_#181615]'
+                              : 'bg-[#FFFCF7] text-[#181615] shadow-[3px_3px_0_0_#181615]'
                         }`}
                       >
                         {row.valueLabel}
@@ -364,11 +364,11 @@ export function QuestionScreen({
                 </div>
 
                 {/* Active row poster banner */}
-                <div className="brutal-card-sm bg-[#FFD60A] px-4 py-3.5 flex items-center justify-between gap-4">
-                  <span className="font-display font-extrabold text-[24px] text-[#111111] tabular-nums">
+                <div className="brutal-card-sm bg-[#164452] text-[#FFFCF7] px-4 py-3.5 flex items-center justify-between gap-4">
+                  <span className="font-display font-extrabold text-[24px] tabular-nums">
                     Convert: {activeRow.valueLabel}
                   </span>
-                  <span className="bg-white border-[3px] border-[#111111] rounded-[8px] px-2.5 py-1 font-display font-bold text-[14px] text-[#111111] tabular-nums">
+                  <span className="bg-[#E8A87C] border-[3px] border-[#181615] rounded-[8px] px-2.5 py-1 font-display font-bold text-[14px] text-[#181615] tabular-nums">
                     Part {safeIdx + 1} / {question.rows.length}
                   </span>
                 </div>
@@ -405,14 +405,14 @@ export function QuestionScreen({
                         <span
                           aria-hidden="true"
                           className={`w-7 h-7 shrink-0 rounded-full border-[3px] border-[#161616] flex items-center justify-center peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#161616] ${
-                            isSelected ? 'bg-[#161616] text-[#FFD60A]' : 'bg-white'
+                            isSelected ? 'bg-[#161616] text-[#A8BC44]' : 'bg-white'
                           }`}
                         >
                           {isSelected && <Check className="w-4 h-4 stroke-[3.5]" />}
                         </span>
                         <span
                           className={`w-8 h-8 shrink-0 rounded-[8px] border-[3px] border-[#161616] flex items-center justify-center font-display font-extrabold text-[15px] ${
-                            isSelected ? 'bg-[#161616] text-[#FFD60A]' : 'bg-[#FFF8E8] text-[#161616]'
+                            isSelected ? 'bg-[#161616] text-[#A8BC44]' : 'bg-[#FFF8E8] text-[#161616]'
                           }`}
                         >
                           {opt.key}
@@ -454,14 +454,14 @@ export function QuestionScreen({
                     <span
                       aria-hidden="true"
                       className={`w-7 h-7 shrink-0 rounded-full border-[3px] border-[#161616] flex items-center justify-center peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#161616] ${
-                        isSelected ? 'bg-[#161616] text-[#FFD60A]' : 'bg-white'
+                        isSelected ? 'bg-[#161616] text-[#A8BC44]' : 'bg-white'
                       }`}
                     >
                       {isSelected && <Check className="w-4 h-4 stroke-[3.5]" />}
                     </span>
                     <span
                       className={`w-8 h-8 shrink-0 rounded-[8px] border-[3px] border-[#161616] flex items-center justify-center font-display font-extrabold text-[15px] ${
-                        isSelected ? 'bg-[#161616] text-[#FFD60A]' : 'bg-[#FFF8E8] text-[#161616]'
+                        isSelected ? 'bg-[#161616] text-[#A8BC44]' : 'bg-[#FFF8E8] text-[#161616]'
                       }`}
                     >
                       {opt.key}
@@ -501,14 +501,14 @@ export function QuestionScreen({
                     <span
                       aria-hidden="true"
                       className={`w-7 h-7 shrink-0 rounded-[7px] border-[3px] border-[#161616] flex items-center justify-center peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#161616] ${
-                        isSelected ? 'bg-[#161616] text-[#FFD60A]' : 'bg-white'
+                        isSelected ? 'bg-[#161616] text-[#A8BC44]' : 'bg-white'
                       }`}
                     >
                       {isSelected && <Check className="w-4.5 h-4.5 stroke-[3.5]" />}
                     </span>
                     <span
                       className={`w-8 h-8 shrink-0 rounded-[8px] border-[3px] border-[#161616] flex items-center justify-center font-display font-extrabold text-[15px] ${
-                        isSelected ? 'bg-[#161616] text-[#FFD60A]' : 'bg-[#FFF8E8] text-[#161616]'
+                        isSelected ? 'bg-[#161616] text-[#A8BC44]' : 'bg-[#FFF8E8] text-[#161616]'
                       }`}
                     >
                       {opt.key}
@@ -544,8 +544,8 @@ export function QuestionScreen({
           <button
             type="button"
             onClick={onNext}
-            className={`brutal-btn brutal-focus min-h-[54px] px-7 text-[#111111] font-display font-extrabold text-[19px] flex items-center gap-2 cursor-pointer ${
-              isLastQuestion ? 'bg-[#FF6B1A]' : 'bg-[#FFD60A]'
+            className={`brutal-btn brutal-focus min-h-[54px] px-7 text-[#FFFCF7] font-display font-extrabold text-[19px] flex items-center gap-2 cursor-pointer ${
+              isLastQuestion ? 'bg-[#C85A32]' : 'bg-[#164452]'
             }`}
           >
             <span>{isLastQuestion ? 'Review' : 'Next'}</span>

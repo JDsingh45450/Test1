@@ -93,14 +93,14 @@ export function CodeFillDiagram({
       }`}
       aria-label="Annotated C program diagram with fill-in callouts"
     >
-      <div className="bg-[#161616] px-4 py-2 flex items-center justify-between gap-2">
-        <span className="font-mono font-bold text-[12px] text-[#FFF8E8] tracking-wide">
+      <div className="bg-[#164452] px-4 py-2 flex items-center justify-between gap-2 border-b-[3px] border-[#181615]">
+        <span className="font-mono font-bold text-[12px] text-[#F5EFE4] tracking-wide">
           annotated_main.c
         </span>
         <div className="flex items-center gap-1.5" aria-hidden="true">
-          <span className="w-3 h-3 bg-[#FF6B1A] border-2 border-[#FFF8E8] rounded-[2px] block" />
-          <span className="w-3 h-3 bg-[#FFD60A] border-2 border-[#FFF8E8] rounded-[2px] block" />
-          <span className="w-3 h-3 bg-[#B8F229] border-2 border-[#FFF8E8] rounded-[2px] block" />
+          <span className="w-3 h-3 bg-[#C85A32] border-2 border-[#F5EFE4] rounded-[2px] block" />
+          <span className="w-3 h-3 bg-[#DFA026] border-2 border-[#F5EFE4] rounded-[2px] block" />
+          <span className="w-3 h-3 bg-[#A8BC44] border-2 border-[#F5EFE4] rounded-[2px] block" />
         </div>
       </div>
 
@@ -108,7 +108,7 @@ export function CodeFillDiagram({
       <div className="hidden md:flex flex-col p-4 sm:p-5 gap-1">
         {codeLines.map((line, idx) => {
           const ann = byLine.get(idx);
-          const accentClass = ann?.id === 'i' ? 'bg-[#FFD60A]' : 'bg-[#22C3E6]';
+          const accentClass = ann?.id === 'i' ? 'bg-[#E8A87C]' : 'bg-[#99C4D2]';
           return (
             <div
               key={idx}
@@ -157,7 +157,7 @@ export function CodeFillDiagram({
           <div className="flex flex-col min-w-max">
             {codeLines.map((line, idx) => {
               const ann = byLine.get(idx);
-              const hl = ann?.id === 'i' ? 'bg-[#FFD60A]' : 'bg-[#22C3E6]';
+              const hl = ann?.id === 'i' ? 'bg-[#E8A87C]' : 'bg-[#99C4D2]';
               return (
                 <div
                   key={idx}
@@ -194,7 +194,7 @@ export function CodeFillDiagram({
                   onChange={onChange}
                   readOnly={readOnly}
                   idPrefix={`${idPrefix}-m`}
-                  accentClass={ann.id === 'i' ? 'bg-[#FFD60A]' : 'bg-[#22C3E6]'}
+                  accentClass={ann.id === 'i' ? 'bg-[#E8A87C]' : 'bg-[#99C4D2]'}
                 />
               </div>
             </div>

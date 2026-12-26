@@ -87,7 +87,7 @@ export function StartScreen({ onStart, storageError }: StartScreenProps) {
             <p
               id="name-error"
               role="alert"
-              className="mt-2.5 text-[14px] font-extrabold text-[#161616] bg-[#FF85B5] border-[3px] border-[#161616] rounded-[12px] shadow-[4px_4px_0_0_#161616] px-3.5 py-2"
+              className="mt-2.5 text-[14px] font-extrabold text-[#FFFCF7] bg-[#B83227] border-[3px] border-[#181615] rounded-[12px] shadow-[4px_4px_0_0_#181615] px-3.5 py-2"
             >
               {error}
             </p>
@@ -95,7 +95,7 @@ export function StartScreen({ onStart, storageError }: StartScreenProps) {
           {storageError && (
             <p
               role="alert"
-              className="mt-2.5 text-[14px] font-extrabold text-[#161616] bg-[#FF85B5] border-[3px] border-[#161616] rounded-[12px] shadow-[4px_4px_0_0_#161616] px-3.5 py-2"
+              className="mt-2.5 text-[14px] font-extrabold text-[#FFFCF7] bg-[#B83227] border-[3px] border-[#181615] rounded-[12px] shadow-[4px_4px_0_0_#181615] px-3.5 py-2"
             >
               {storageError}
             </p>
@@ -104,7 +104,7 @@ export function StartScreen({ onStart, storageError }: StartScreenProps) {
 
         <button
           type="submit"
-          className="brutal-btn brutal-focus w-full h-[58px] bg-[#FFDE38] text-[#161616] font-display font-extrabold text-[21px] flex items-center justify-center gap-2 cursor-pointer"
+          className="brutal-btn brutal-focus w-full h-[58px] bg-[#C85A32] text-[#FFFCF7] font-display font-extrabold text-[21px] flex items-center justify-center gap-2 cursor-pointer"
         >
           <span>Start</span>
           <ArrowRight className="w-6 h-6 stroke-[3]" aria-hidden="true" />
