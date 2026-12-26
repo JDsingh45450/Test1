@@ -1,0 +1,351 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public cohort leaderboard profile (no PII: no email, phone, or address).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID matching the document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "User display name shown on leaderboards and reports."
+        },
+        "avatarType": {
+          "type": "string",
+          "enum": ["preset", "custom", "google"],
+          "description": "Avatar source selector."
+        },
+        "presetId": {
+          "type": "string",
+          "enum": ["panda", "fox", "cat", "frog", "shiba"],
+          "description": "Selected cute animal character preset."
+        },
+        "avatarData": {
+          "type": "string",
+          "maxLength": 32000,
+          "description": "Optional compressed square data URL for custom DP."
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Optional Google profile photo URL."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["cohort"],
+          "description": "Marks document as readable by signed-in cohort peers."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last profile update."
+        }
+      },
+      "required": ["uid", "displayName", "avatarType", "presetId", "visibility", "updatedAt"]
+    },
+    "TestScore": {
+      "title": "TestScore",
+      "description": "Immutable official Attempt #1 marks-only summary visible to cohort peers.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "testId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "folderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "score": {
+          "type": "number",
+          "description": "Total earned marks (0 to maxScore)."
+        },
+        "maxScore": {
+          "type": "number",
+          "description": "Maximum marks possible for the test."
+        },
+        "percentage": {
+          "type": "number",
+          "description": "Score percentage rounded to 1 decimal."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["cohort"]
+        },
+        "submittedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "testId", "folderId", "score", "maxScore", "percentage", "visibility", "submittedAt"]
+    },
+    "TestAttempt": {
+      "title": "TestAttempt",
+      "description": "Immutable private official Attempt #1 full report readable only by owner and admin.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "testId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "folderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "learnerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "score": {
+          "type": "number"
+        },
+        "maxScore": {
+          "type": "number"
+        },
+        "percentage": {
+          "type": "number"
+        },
+        "rawAnswers": {
+          "type": "object",
+          "description": "Native map of submitted answers keyed by question ID."
+        },
+        "results": {
+          "type": "array",
+          "description": "Graded breakdown per question."
+        },
+        "submittedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "testId", "folderId", "learnerName", "score", "maxScore", "percentage", "rawAnswers", "results", "submittedAt"]
+    },
+    "RoadmapSubject": {
+      "title": "RoadmapSubject",
+      "description": "Top-level syllabus subject created by admin.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "order": {
+          "type": "number"
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["cohort"]
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "title", "description", "order", "visibility", "createdBy", "createdAt", "updatedAt"]
+    },
+    "RoadmapChapter": {
+      "title": "RoadmapChapter",
+      "description": "Chapter belonging to a RoadmapSubject.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "subjectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "order": {
+          "type": "number"
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["cohort"]
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "subjectId", "title", "order", "visibility", "createdBy", "createdAt", "updatedAt"]
+    },
+    "RoadmapLecture": {
+      "title": "RoadmapLecture",
+      "description": "Individual lecture inside a RoadmapChapter.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "subjectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "chapterId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "order": {
+          "type": "number"
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["cohort"]
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "subjectId", "chapterId", "title", "order", "visibility", "createdBy", "createdAt", "updatedAt"]
+    },
+    "UserProgress": {
+      "title": "UserProgress",
+      "description": "Student syllabus checklist progress visible to cohort peers for leaderboard rankings.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "completedLectureIds": {
+          "type": "array",
+          "description": "Bounded list (max 500) of completed lecture IDs."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["cohort"]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "completedLectureIds", "visibility", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public cohort profile documents without PII."
+    },
+    "/scores/{scoreId}": {
+      "schema": { "$ref": "#/entities/TestScore" },
+      "description": "Immutable official Attempt #1 marks-only documents keyed by {testId}_{uid}."
+    },
+    "/attempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/TestAttempt" },
+      "description": "Immutable private official Attempt #1 full reports keyed by {testId}_{uid}."
+    },
+    "/roadmapSubjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/RoadmapSubject" },
+      "description": "Admin-managed syllabus subjects."
+    },
+    "/roadmapChapters/{chapterId}": {
+      "schema": { "$ref": "#/entities/RoadmapChapter" },
+      "description": "Admin-managed chapters linked to subjects."
+    },
+    "/roadmapLectures/{lectureId}": {
+      "schema": { "$ref": "#/entities/RoadmapLecture" },
+      "description": "Admin-managed lectures linked to chapters and subjects."
+    },
+    "/progress/{uid}": {
+      "schema": { "$ref": "#/entities/UserProgress" },
+      "description": "Per-student completed lecture checklists readable by cohort peers."
+    }
+  }
+}

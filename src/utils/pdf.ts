@@ -30,6 +30,8 @@ export interface PdfReportInput {
   submittedAt: string;
   grading: GradingSummary;
   fonts: PdfFontsBytes;
+  testTitle?: string;
+  modeLabel?: string;
 }
 
 function cleanTextForPdf(text: string): string {
@@ -159,9 +161,10 @@ function statusFillColor(status: GradedQuestionResult['status']) {
 export async function generateQuizReportPdf(input: PdfReportInput): Promise<Uint8Array> {
   const pdfDoc = await PDFDocument.create();
   pdfDoc.registerFontkit(fontkit);
-  pdfDoc.setTitle(`C Quiz Report - ${input.name}`);
-  pdfDoc.setAuthor('C Quiz');
-  pdfDoc.setCreator('C Quiz');
+  const reportTitle = input.testTitle ? `${input.testTitle} Report` : 'C Quiz Report';
+  pdfDoc.setTitle(`${reportTitle} - ${input.name}`);
+  pdfDoc.setAuthor('GATE 2028 Study Hub');
+  pdfDoc.setCreator('GATE 2028 Study Hub');
 
   const regularFont = await pdfDoc.embedFont(input.fonts.regular, { subset: true });
   const boldFont = await pdfDoc.embedFont(input.fonts.bold, { subset: true });
@@ -278,11 +281,12 @@ export async function generateQuizReportPdf(input: PdfReportInput): Promise<Uint
     borderWidth: 2,
   });
 
-  const safeTitle = sanitizeForFont('C Quiz Report', boldFont);
+  const headerTitle = input.modeLabel ? `${reportTitle} · ${input.modeLabel}` : reportTitle;
+  const safeTitle = sanitizeForFont(headerTitle, boldFont);
   page.drawText(safeTitle, {
     x: MARGIN_X + 16,
     y: y - 28,
-    size: 20,
+    size: headerTitle.length > 28 ? 14 : 18,
     font: boldFont,
     color: COLOR_INK,
   });

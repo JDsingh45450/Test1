@@ -1,262 +1,325 @@
 import { useCallback, useEffect, useState } from 'react';
-import { QUESTIONS, QUIZ_REVISION, QUIZ_STORAGE_KEY } from './data/questions';
-import { RawAnswerValue, SavedAttempt } from './types/quiz';
-import { getSubpartCount, gradeQuiz } from './utils/grading';
-import { parseSavedAttempt, readAttempt, writeAttempt } from './utils/storage';
-import { StartScreen } from './components/StartScreen';
-import { QuestionScreen } from './components/QuestionScreen';
-import { ReviewScreen } from './components/ReviewScreen';
-import { ResultsScreen } from './components/ResultsScreen';
+import { BookOpen, FolderOpen, RefreshCw, Trophy } from 'lucide-react';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { LoginScreen } from './components/LoginScreen';
+import { HubScreen } from './components/HubScreen';
+import { RoadmapScreen } from './components/RoadmapScreen';
+import { LeaderboardScreen } from './components/LeaderboardScreen';
+import { ProfileModal } from './components/ProfileModal';
+import { QuizMode, QuizRunner } from './components/QuizRunner';
+import { AnimalAvatar } from './components/mascots/AnimalAvatar';
+import { PandaMascot } from './components/mascots/PandaMascot';
+import { TestDefinition } from './data/tests';
+import {
+  CohortSnapshot,
+  fetchCohortSnapshot,
+  fetchMyAttempt,
+  saveUserProgress,
+} from './services/firestoreData';
+import { TestAttempt } from './types/platform';
 
-export default function App() {
-  const [attempt, setAttempt] = useState<SavedAttempt | null>(() => {
-    const initial = readAttempt();
-    return initial.attempt;
-  });
-  const [storageError, setStorageError] = useState<string | undefined>(() => {
-    const initial = readAttempt();
-    return initial.error;
-  });
-  const [slideDirection, setSlideDirection] = useState<'next' | 'prev'>('next');
+type Tab = 'tests' | 'roadmap' | 'leaderboard';
 
-  // Listen for cross-tab storage changes so a second tab respects a completed attempt.
+interface ActiveQuiz {
+  test: TestDefinition;
+  mode: QuizMode;
+  attempt?: TestAttempt | null;
+}
+
+const EMPTY_COHORT: CohortSnapshot = {
+  profiles: [],
+  scores: [],
+  progressList: [],
+  subjects: [],
+  chapters: [],
+  lectures: [],
+};
+
+function PlatformShell() {
+  const { user, profile, authReady, isAdmin } = useAuth();
+  const [tab, setTab] = useState<Tab>('tests');
+  const [leaderboardTestFilter, setLeaderboardTestFilter] = useState<string | undefined>(undefined);
+  const [cohort, setCohort] = useState<CohortSnapshot>(EMPTY_COHORT);
+  const [loadingCohort, setLoadingCohort] = useState(false);
+  const [dataError, setDataError] = useState<string | null>(null);
+  const [showProfileModal, setShowProfileModal] = useState(false);
+  const [activeQuiz, setActiveQuiz] = useState<ActiveQuiz | null>(null);
+  const [loadingReport, setLoadingReport] = useState(false);
+
+  const loadCohort = useCallback(async () => {
+    if (!user) return;
+    setLoadingCohort(true);
+    setDataError(null);
+    try {
+      const snap = await fetchCohortSnapshot();
+      setCohort(snap);
+    } catch {
+      setDataError('Could not load latest cohort data. Please tap refresh.');
+    } finally {
+      setLoadingCohort(false);
+    }
+  }, [user]);
+
   useEffect(() => {
-    const handleStorage = (event: StorageEvent) => {
-      if (event.key !== QUIZ_STORAGE_KEY) return;
-      const incoming = parseSavedAttempt(event.newValue);
-      if (incoming && incoming.status === 'submitted') {
-        setAttempt(incoming);
-        setStorageError(undefined);
-      } else if (!incoming && event.newValue === null) {
-        // Ignore if this tab already holds a submitted record in memory.
-        setAttempt((current) => (current?.status === 'submitted' ? current : null));
+    if (authReady && user) {
+      void loadCohort();
+    }
+  }, [authReady, user, loadCohort]);
+
+  // Keep current profile synced inside cohort snapshot for immediate leaderboard updates
+  useEffect(() => {
+    if (!profile) return;
+    setCohort((prev) => {
+      const exists = prev.profiles.some((p) => p.uid === profile.uid);
+      if (!exists) return { ...prev, profiles: [...prev.profiles, profile] };
+      return {
+        ...prev,
+        profiles: prev.profiles.map((p) => (p.uid === profile.uid ? profile : p)),
+      };
+    });
+  }, [profile]);
+
+  if (!authReady) {
+    return (
+      <main className="brutal-canvas min-h-screen w-full flex items-center justify-center p-6">
+        <div className="brutal-card bg-white p-6 flex flex-col items-center gap-3">
+          <PandaMascot size="sm" mood="happy" />
+          <p className="font-display font-extrabold text-[18px] text-[#161616] m-0">
+            Loading Study Hub...
+          </p>
+        </div>
+      </main>
+    );
+  }
+
+  if (!user) {
+    return <LoginScreen />;
+  }
+
+  const myProgress = cohort.progressList.find((p) => p.uid === user.uid);
+  const myCompletedIds = myProgress?.completedLectureIds ?? [];
+
+  const handleToggleLecture = async (lectureId: string) => {
+    const prevSet = new Set(myCompletedIds);
+    if (prevSet.has(lectureId)) prevSet.delete(lectureId);
+    else prevSet.add(lectureId);
+    const nextIds = Array.from(prevSet);
+
+    // Optimistic local state update for snappy checklists
+    setCohort((prev) => {
+      const hasRow = prev.progressList.some((p) => p.uid === user.uid);
+      const nextRow = { uid: user.uid, completedLectureIds: nextIds, visibility: 'cohort' as const };
+      return {
+        ...prev,
+        progressList: hasRow
+          ? prev.progressList.map((p) => (p.uid === user.uid ? nextRow : p))
+          : [...prev.progressList, nextRow],
+      };
+    });
+
+    try {
+      await saveUserProgress(user.uid, nextIds);
+    } catch {
+      // Revert on failure
+      setDataError('Could not save your lecture progress. Please retry.');
+      void loadCohort();
+    }
+  };
+
+  const handleViewOfficialReport = async (test: TestDefinition) => {
+    setLoadingReport(true);
+    setDataError(null);
+    try {
+      const attempt = await fetchMyAttempt(test.id, user.uid);
+      if (!attempt) {
+        setDataError('Could not find your locked official attempt report.');
+        return;
       }
-    };
-    window.addEventListener('storage', handleStorage);
-    return () => window.removeEventListener('storage', handleStorage);
-  }, []);
-
-  const persistAttempt = useCallback((next: SavedAttempt) => {
-    const write = writeAttempt(next);
-    if (write.blockedBySubmitted && write.existingSubmitted) {
-      setAttempt(write.existingSubmitted);
-      setStorageError(undefined);
-      return false;
+      setActiveQuiz({ test, mode: 'view_official', attempt });
+    } catch {
+      setDataError('Failed to load your official report. Please try again.');
+    } finally {
+      setLoadingReport(false);
     }
-    if (!write.ok) {
-      setAttempt(next);
-      setStorageError(write.error);
-      return false;
-    }
-    setAttempt(next);
-    setStorageError(undefined);
-    return true;
-  }, []);
+  };
 
-  const handleStart = useCallback(
-    (trimmedName: string) => {
-      const fresh: SavedAttempt = {
-        version: 1,
-        quizRevision: QUIZ_REVISION,
-        name: trimmedName,
-        startTime: new Date().toISOString(),
-        currentQuestionIndex: 0,
-        currentSubpartIndex: 0,
-        view: 'quiz',
-        rawAnswers: {},
-        status: 'in_progress',
+  const handleOfficialSubmitted = (attempt: TestAttempt) => {
+    setCohort((prev) => {
+      const scoreEntry = {
+        id: attempt.id,
+        uid: attempt.uid,
+        testId: attempt.testId,
+        folderId: attempt.folderId,
+        score: attempt.score,
+        maxScore: attempt.maxScore,
+        percentage: attempt.percentage,
+        visibility: 'cohort' as const,
+        submittedAtIso: attempt.submittedAtIso,
       };
-      persistAttempt(fresh);
-    },
-    [persistAttempt]
-  );
-
-  const handleChangeAnswer = useCallback(
-    (questionId: string, value: RawAnswerValue) => {
-      if (!attempt || attempt.status === 'submitted') return;
-      const next: SavedAttempt = {
-        ...attempt,
-        rawAnswers: {
-          ...attempt.rawAnswers,
-          [questionId]: value,
-        },
-      };
-      persistAttempt(next);
-    },
-    [attempt, persistAttempt]
-  );
-
-  const handleChangeSubpart = useCallback(
-    (subpartIdx: number) => {
-      if (!attempt || attempt.status === 'submitted') return;
-      setSlideDirection(subpartIdx >= attempt.currentSubpartIndex ? 'next' : 'prev');
-      persistAttempt({
-        ...attempt,
-        currentSubpartIndex: subpartIdx,
-      });
-    },
-    [attempt, persistAttempt]
-  );
-
-  const handleBack = useCallback(() => {
-    if (!attempt || attempt.status === 'submitted') return;
-    setSlideDirection('prev');
-    if (attempt.currentSubpartIndex > 0) {
-      persistAttempt({
-        ...attempt,
-        currentSubpartIndex: attempt.currentSubpartIndex - 1,
-      });
-      return;
-    }
-    if (attempt.currentQuestionIndex > 0) {
-      const prevIdx = attempt.currentQuestionIndex - 1;
-      const prevSubparts = getSubpartCount(QUESTIONS[prevIdx]);
-      persistAttempt({
-        ...attempt,
-        currentQuestionIndex: prevIdx,
-        currentSubpartIndex: prevSubparts - 1,
-      });
-    }
-  }, [attempt, persistAttempt]);
-
-  const handleNext = useCallback(() => {
-    if (!attempt || attempt.status === 'submitted') return;
-    setSlideDirection('next');
-    const currentQ = QUESTIONS[attempt.currentQuestionIndex];
-    const subpartCount = getSubpartCount(currentQ);
-    if (attempt.currentSubpartIndex < subpartCount - 1) {
-      persistAttempt({
-        ...attempt,
-        currentSubpartIndex: attempt.currentSubpartIndex + 1,
-      });
-      return;
-    }
-    if (attempt.currentQuestionIndex < QUESTIONS.length - 1) {
-      persistAttempt({
-        ...attempt,
-        currentQuestionIndex: attempt.currentQuestionIndex + 1,
-        currentSubpartIndex: 0,
-      });
-      window.scrollTo({ top: 0, behavior: 'auto' });
-      return;
-    }
-    persistAttempt({
-      ...attempt,
-      view: 'review',
+      const nextScores = prev.scores.filter((s) => s.id !== scoreEntry.id).concat(scoreEntry);
+      return { ...prev, scores: nextScores };
     });
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  }, [attempt, persistAttempt]);
+  };
 
-  const handleJumpToQuestion = useCallback(
-    (index: number) => {
-      if (!attempt || attempt.status === 'submitted') return;
-      const clamped = Math.max(0, Math.min(QUESTIONS.length - 1, index));
-      setSlideDirection(clamped >= attempt.currentQuestionIndex ? 'next' : 'prev');
-      persistAttempt({
-        ...attempt,
-        view: 'quiz',
-        currentQuestionIndex: clamped,
-        currentSubpartIndex: 0,
-      });
-      window.scrollTo({ top: 0, behavior: 'auto' });
-    },
-    [attempt, persistAttempt]
-  );
-
-  const handleBackFromReview = useCallback(() => {
-    if (!attempt || attempt.status === 'submitted') return;
-    setSlideDirection('prev');
-    const lastIdx = QUESTIONS.length - 1;
-    persistAttempt({
-      ...attempt,
-      view: 'quiz',
-      currentQuestionIndex: lastIdx,
-      currentSubpartIndex: 0,
-    });
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  }, [attempt, persistAttempt]);
-
-  const handleConfirmSubmit = useCallback(() => {
-    if (!attempt || attempt.status === 'submitted') return;
-    const grading = gradeQuiz(attempt.rawAnswers, QUESTIONS);
-    const submittedAt = new Date().toISOString();
-    const finalAttempt: SavedAttempt = {
-      ...attempt,
-      view: 'results',
-      status: 'submitted',
-      submittedAt,
-      grading,
-    };
-    const write = writeAttempt(finalAttempt);
-    if (write.blockedBySubmitted && write.existingSubmitted) {
-      setAttempt(write.existingSubmitted);
-      setStorageError(undefined);
-      return;
-    }
-    if (!write.ok) {
-      // Never claim the result was saved if the write failed! Keep answers in memory for recovery.
-      setStorageError(
-        write.error ??
-          'Submission could not be saved to browser storage. Your answers are preserved in memory—please free storage space and try submitting again.'
-      );
-      return;
-    }
-    setAttempt(finalAttempt);
-    setStorageError(undefined);
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  }, [attempt]);
-
-  if (!attempt) {
-    return <StartScreen onStart={handleStart} storageError={storageError} />;
-  }
-
-  if (attempt.status === 'submitted' || attempt.view === 'results') {
-    const grading = attempt.grading ?? gradeQuiz(attempt.rawAnswers, QUESTIONS);
+  // Fullscreen Quiz Runner mode
+  if (activeQuiz) {
     return (
-      <ResultsScreen
-        name={attempt.name}
-        submittedAt={attempt.submittedAt ?? attempt.startTime}
-        grading={grading}
-        rawAnswers={attempt.rawAnswers}
-        storageWarning={storageError}
+      <QuizRunner
+        uid={user.uid}
+        learnerName={profile?.displayName ?? user.displayName ?? 'Student'}
+        test={activeQuiz.test}
+        mode={activeQuiz.mode}
+        existingAttempt={activeQuiz.attempt}
+        onExit={() => setActiveQuiz(null)}
+        onOfficialSubmitted={handleOfficialSubmitted}
+        onStartPractice={() => setActiveQuiz({ test: activeQuiz.test, mode: 'practice' })}
       />
     );
   }
-
-  if (attempt.view === 'review') {
-    return (
-      <ReviewScreen
-        name={attempt.name}
-        questions={QUESTIONS}
-        rawAnswers={attempt.rawAnswers}
-        storageError={storageError}
-        onJumpToQuestion={handleJumpToQuestion}
-        onBackToLast={handleBackFromReview}
-        onConfirmSubmit={handleConfirmSubmit}
-      />
-    );
-  }
-
-  const safeQIdx = Math.max(0, Math.min(QUESTIONS.length - 1, attempt.currentQuestionIndex));
-  const currentQuestion = QUESTIONS[safeQIdx];
-  const safeSubIdx = Math.max(
-    0,
-    Math.min(getSubpartCount(currentQuestion) - 1, attempt.currentSubpartIndex)
-  );
 
   return (
-    <QuestionScreen
-      question={currentQuestion}
-      questionIndex={safeQIdx}
-      totalQuestions={QUESTIONS.length}
-      subpartIndex={safeSubIdx}
-      slideDirection={slideDirection}
-      rawAnswer={attempt.rawAnswers[currentQuestion.id]}
-      storageError={storageError}
-      onChangeAnswer={handleChangeAnswer}
-      onChangeSubpart={handleChangeSubpart}
-      onBack={handleBack}
-      onNext={handleNext}
-    />
+    <div className="brutal-canvas min-h-screen w-full overflow-x-hidden flex flex-col">
+      {/* Bold Single-Line Top Bar */}
+      <header className="sticky top-0 z-30 bg-[#FFF8E8]/95 border-b-[4px] border-[#161616] px-3 sm:px-6 py-2.5">
+        <div className="mx-auto w-full max-w-[820px] flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="brutal-stamp bg-[#FFDE38] px-2.5 py-1 font-display font-extrabold text-[15px] sm:text-[17px] text-[#161616] whitespace-nowrap">
+              GATE 2028
+            </span>
+            {isAdmin && (
+              <span className="hidden sm:inline-block bg-[#161616] text-[#FFDE38] px-2 py-0.5 rounded-[6px] font-display font-extrabold text-[11px] shrink-0">
+                ADMIN
+              </span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => void loadCohort()}
+              disabled={loadingCohort}
+              aria-label="Refresh cohort data"
+              className="w-10 h-10 rounded-[10px] border-[3px] border-[#161616] bg-white shadow-[3px_3px_0_0_#161616] flex items-center justify-center cursor-pointer active:translate-x-[1px] active:translate-y-[1px]"
+            >
+              <RefreshCw
+                className={`w-4 h-4 stroke-[3] text-[#161616] ${loadingCohort ? 'animate-spin' : ''}`}
+              />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowProfileModal(true)}
+              aria-label="Open profile settings"
+              className="flex items-center gap-2 pr-2.5 pl-1 py-1 rounded-[12px] border-[3px] border-[#161616] bg-white shadow-[3px_3px_0_0_#161616] cursor-pointer active:translate-x-[1px] active:translate-y-[1px] max-w-[165px]"
+            >
+              <AnimalAvatar
+                presetId={profile?.presetId ?? 'panda'}
+                avatarType={profile?.avatarType ?? 'preset'}
+                avatarData={profile?.avatarData}
+                photoUrl={user.photoURL ?? profile?.photoUrl}
+                displayName={profile?.displayName ?? 'Student'}
+                size="xs"
+              />
+              <span className="font-display font-extrabold text-[13px] text-[#161616] truncate hidden sm:inline">
+                {profile?.displayName ?? 'Profile'}
+              </span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="mx-auto w-full max-w-[820px] px-4 sm:px-6 pt-5 pb-24 flex-1 flex flex-col gap-5">
+        {/* Clean 3-tab primary navigation */}
+        <nav aria-label="Primary sections" className="grid grid-cols-3 gap-2.5">
+          {([
+            ['tests', 'Tests', FolderOpen, 'bg-[#FFDE38]'],
+            ['roadmap', 'Roadmap', BookOpen, 'bg-[#C3ACFF]'],
+            ['leaderboard', 'Ranks', Trophy, 'bg-[#93E8BC]'],
+          ] as Array<[Tab, string, typeof FolderOpen, string]>).map(([key, label, Icon, activeBg]) => {
+            const active = tab === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => {
+                  setTab(key);
+                  if (key !== 'leaderboard') setLeaderboardTestFilter(undefined);
+                }}
+                className={`brutal-btn brutal-focus min-h-[50px] px-2 sm:px-4 font-display font-extrabold text-[14px] sm:text-[16px] text-[#161616] flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer whitespace-nowrap ${
+                  active ? activeBg : 'bg-white'
+                }`}
+              >
+                <Icon className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.8] shrink-0" />
+                <span>{label}</span>
+              </button>
+            );
+          })}
+        </nav>
+
+        {(dataError || loadingReport) && (
+          <div
+            role={dataError ? 'alert' : 'status'}
+            className="brutal-card-sm bg-[#FF85B5] px-4 py-3 text-[14px] font-extrabold text-[#161616]"
+          >
+            {loadingReport ? 'Loading your locked official report...' : dataError}
+          </div>
+        )}
+
+        {tab === 'tests' && (
+          <HubScreen
+            uid={user.uid}
+            scores={cohort.scores}
+            onStartOfficial={(test) => setActiveQuiz({ test, mode: 'official' })}
+            onViewReport={(test) => void handleViewOfficialReport(test)}
+            onPracticeAgain={(test) => setActiveQuiz({ test, mode: 'practice' })}
+            onOpenLeaderboard={(testId) => {
+              setLeaderboardTestFilter(testId);
+              setTab('leaderboard');
+            }}
+          />
+        )}
+
+        {tab === 'roadmap' && (
+          <RoadmapScreen
+            uid={user.uid}
+            isAdmin={isAdmin}
+            subjects={cohort.subjects}
+            chapters={cohort.chapters}
+            lectures={cohort.lectures}
+            completedLectureIds={myCompletedIds}
+            onToggleLecture={handleToggleLecture}
+            onRefresh={loadCohort}
+          />
+        )}
+
+        {tab === 'leaderboard' && (
+          <LeaderboardScreen
+            currentUid={user.uid}
+            profiles={cohort.profiles}
+            scores={cohort.scores}
+            progressList={cohort.progressList}
+            subjects={cohort.subjects}
+            lectures={cohort.lectures}
+            initialTestFilter={leaderboardTestFilter}
+          />
+        )}
+      </main>
+
+      {showProfileModal && <ProfileModal onClose={() => setShowProfileModal(false)} />}
+    </div>
   );
 }
+
+export function App() {
+  return (
+    <ErrorBoundary>
+      <AuthProvider>
+        <PlatformShell />
+      </AuthProvider>
+    </ErrorBoundary>
+  );
+}
+
+export default App;

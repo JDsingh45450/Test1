@@ -1,0 +1,265 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Global Hardened Primitives ----
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'jd63850gjk@gmail.com';
+    }
+
+    // ---- Validation Blueprints ----
+    function isValidUserProfile(data, uid) {
+      return data.keys().hasAll(['uid', 'displayName', 'avatarType', 'presetId', 'visibility', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'avatarType', 'presetId', 'avatarData', 'photoUrl', 'visibility', 'updatedAt'])
+        && data.uid is string && data.uid == uid && data.uid == request.auth.uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40
+        && data.avatarType in ['preset', 'custom', 'google']
+        && data.presetId in ['panda', 'fox', 'cat', 'frog', 'shiba']
+        && (!('avatarData' in data) || (data.avatarData is string && data.avatarData.size() <= 32000))
+        && (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 1000))
+        && data.visibility == 'cohort'
+        && data.updatedAt == request.time;
+    }
+
+    function isValidTestScore(data, scoreId) {
+      return data.keys().hasAll(['uid', 'testId', 'folderId', 'score', 'maxScore', 'percentage', 'visibility', 'submittedAt'])
+        && data.keys().hasOnly(['uid', 'testId', 'folderId', 'score', 'maxScore', 'percentage', 'visibility', 'submittedAt'])
+        && data.uid is string && data.uid == request.auth.uid && isValidId(data.uid)
+        && data.testId is string && data.testId.size() >= 1 && data.testId.size() <= 64 && data.testId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.folderId is string && data.folderId.size() >= 1 && data.folderId.size() <= 64 && data.folderId.matches('^[a-zA-Z0-9_\\-]+$')
+        && scoreId == data.testId + '_' + data.uid
+        && (data.score is int || data.score is float) && data.score >= 0
+        && (data.maxScore is int || data.maxScore is float) && data.maxScore > 0 && data.maxScore <= 1000
+        && data.score <= data.maxScore
+        && (data.percentage is int || data.percentage is float) && data.percentage >= 0 && data.percentage <= 100
+        && data.visibility == 'cohort'
+        && data.submittedAt == request.time;
+    }
+
+    function isValidTestAttempt(data, attemptId) {
+      return data.keys().hasAll(['uid', 'testId', 'folderId', 'learnerName', 'score', 'maxScore', 'percentage', 'rawAnswers', 'results', 'submittedAt'])
+        && data.keys().hasOnly(['uid', 'testId', 'folderId', 'learnerName', 'score', 'maxScore', 'percentage', 'rawAnswers', 'results', 'submittedAt'])
+        && data.uid is string && data.uid == request.auth.uid && isValidId(data.uid)
+        && data.testId is string && data.testId.size() >= 1 && data.testId.size() <= 64 && data.testId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.folderId is string && data.folderId.size() >= 1 && data.folderId.size() <= 64 && data.folderId.matches('^[a-zA-Z0-9_\\-]+$')
+        && attemptId == data.testId + '_' + data.uid
+        && data.learnerName is string && data.learnerName.size() >= 1 && data.learnerName.size() <= 40
+        && (data.score is int || data.score is float) && data.score >= 0
+        && (data.maxScore is int || data.maxScore is float) && data.maxScore > 0 && data.maxScore <= 1000
+        && data.score <= data.maxScore
+        && (data.percentage is int || data.percentage is float) && data.percentage >= 0 && data.percentage <= 100
+        && data.rawAnswers is map && data.rawAnswers.size() <= 200
+        && data.results is list && data.results.size() <= 200
+        && data.submittedAt == request.time;
+    }
+
+    function isValidRoadmapSubject(data, subjectId) {
+      return data.keys().hasAll(['id', 'title', 'description', 'order', 'visibility', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'title', 'description', 'order', 'visibility', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.id is string && data.id == subjectId && data.id.size() >= 1 && data.id.size() <= 64 && data.id.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 80
+        && data.description is string && data.description.size() <= 200
+        && (data.order is int || data.order is float) && data.order >= 0 && data.order <= 10000
+        && data.visibility == 'cohort'
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 && data.createdBy.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidRoadmapChapter(data, chapterId) {
+      return data.keys().hasAll(['id', 'subjectId', 'title', 'order', 'visibility', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'subjectId', 'title', 'order', 'visibility', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.id is string && data.id == chapterId && data.id.size() >= 1 && data.id.size() <= 64 && data.id.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.subjectId is string && data.subjectId.size() >= 1 && data.subjectId.size() <= 64 && data.subjectId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 100
+        && (data.order is int || data.order is float) && data.order >= 0 && data.order <= 10000
+        && data.visibility == 'cohort'
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 && data.createdBy.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidRoadmapLecture(data, lectureId) {
+      return data.keys().hasAll(['id', 'subjectId', 'chapterId', 'title', 'order', 'visibility', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'subjectId', 'chapterId', 'title', 'order', 'visibility', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.id is string && data.id == lectureId && data.id.size() >= 1 && data.id.size() <= 64 && data.id.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.subjectId is string && data.subjectId.size() >= 1 && data.subjectId.size() <= 64 && data.subjectId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.chapterId is string && data.chapterId.size() >= 1 && data.chapterId.size() <= 64 && data.chapterId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && (data.order is int || data.order is float) && data.order >= 0 && data.order <= 10000
+        && data.visibility == 'cohort'
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 && data.createdBy.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidUserProgress(data, uid) {
+      return data.keys().hasAll(['uid', 'completedLectureIds', 'visibility', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'completedLectureIds', 'visibility', 'updatedAt'])
+        && data.uid is string && data.uid == uid && data.uid == request.auth.uid
+        && data.completedLectureIds is list
+        && data.completedLectureIds.size() <= 500
+        && (data.completedLectureIds.size() == 0 || (data.completedLectureIds[0] is string && data.completedLectureIds[0].size() <= 64))
+        && data.visibility == 'cohort'
+        && data.updatedAt == request.time;
+    }
+
+    // ---- Startup connectivity sentinel ----
+    match /test/connection {
+      allow get: if true;
+      allow write: if false;
+    }
+
+    // ---- Cohort Public Profiles (Zero PII) ----
+    match /users/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (resource == null || existing().visibility == 'cohort');
+      allow list: if isSignedIn() && existing().visibility == 'cohort';
+      allow create: if isVerifiedUser()
+        && isValidId(uid)
+        && isOwner(uid)
+        && isValidUserProfile(incoming(), uid);
+      allow update: if isVerifiedUser()
+        && isValidId(uid)
+        && isOwner(uid)
+        && isValidUserProfile(incoming(), uid)
+        && incoming().uid == existing().uid
+        && incoming().visibility == existing().visibility
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'avatarType', 'presetId', 'avatarData', 'photoUrl', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // ---- Official Attempt #1 Marks-Only Summary (Immutable) ----
+    match /scores/{scoreId} {
+      allow get: if isSignedIn() && isValidId(scoreId) && (resource == null || existing().visibility == 'cohort');
+      allow list: if isSignedIn() && existing().visibility == 'cohort';
+      allow create: if isVerifiedUser()
+        && isValidId(scoreId)
+        && isValidTestScore(incoming(), scoreId)
+        && existsAfter(/databases/$(database)/documents/attempts/$(scoreId));
+      allow update, delete: if false;
+    }
+
+    // ---- Official Attempt #1 Full Report (Private to Owner & Admin, Immutable) ----
+    match /attempts/{attemptId} {
+      allow get: if isSignedIn() && isValidId(attemptId) && (
+        (resource == null && attemptId.matches('^[a-zA-Z0-9_\\-]+_' + request.auth.uid + '$'))
+        || (resource != null && (existing().uid == request.auth.uid || isAdmin()))
+      );
+      allow list: if isSignedIn() && (existing().uid == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(attemptId)
+        && isValidTestAttempt(incoming(), attemptId)
+        && existsAfter(/databases/$(database)/documents/scores/$(attemptId));
+      allow update, delete: if false;
+    }
+
+    // ---- Admin-Managed Roadmap: Subjects ----
+    match /roadmapSubjects/{subjectId} {
+      allow get: if isSignedIn() && isValidId(subjectId) && existing().visibility == 'cohort';
+      allow list: if isSignedIn() && existing().visibility == 'cohort';
+      allow create: if isAdmin()
+        && isValidId(subjectId)
+        && isValidRoadmapSubject(incoming(), subjectId)
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(subjectId)
+        && isValidRoadmapSubject(incoming(), subjectId)
+        && incoming().id == existing().id
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'order', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(subjectId);
+    }
+
+    // ---- Admin-Managed Roadmap: Chapters ----
+    match /roadmapChapters/{chapterId} {
+      allow get: if isSignedIn() && isValidId(chapterId) && existing().visibility == 'cohort';
+      allow list: if isSignedIn() && existing().visibility == 'cohort';
+      allow create: if isAdmin()
+        && isValidId(chapterId)
+        && isValidRoadmapChapter(incoming(), chapterId)
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/roadmapSubjects/$(incoming().subjectId));
+      allow update: if isAdmin()
+        && isValidId(chapterId)
+        && isValidRoadmapChapter(incoming(), chapterId)
+        && incoming().id == existing().id
+        && incoming().subjectId == existing().subjectId
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'order', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(chapterId);
+    }
+
+    // ---- Admin-Managed Roadmap: Lectures ----
+    match /roadmapLectures/{lectureId} {
+      allow get: if isSignedIn() && isValidId(lectureId) && existing().visibility == 'cohort';
+      allow list: if isSignedIn() && existing().visibility == 'cohort';
+      allow create: if isAdmin()
+        && isValidId(lectureId)
+        && isValidRoadmapLecture(incoming(), lectureId)
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/roadmapSubjects/$(incoming().subjectId))
+        && get(/databases/$(database)/documents/roadmapChapters/$(incoming().chapterId)).data.subjectId == incoming().subjectId;
+      allow update: if isAdmin()
+        && isValidId(lectureId)
+        && isValidRoadmapLecture(incoming(), lectureId)
+        && incoming().id == existing().id
+        && incoming().subjectId == existing().subjectId
+        && incoming().chapterId == existing().chapterId
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'order', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(lectureId);
+    }
+
+    // ---- Student Syllabus Checklist Progress ----
+    match /progress/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (resource == null || existing().visibility == 'cohort');
+      allow list: if isSignedIn() && existing().visibility == 'cohort';
+      allow create: if isVerifiedUser()
+        && isValidId(uid)
+        && isOwner(uid)
+        && isValidUserProgress(incoming(), uid);
+      allow update: if isVerifiedUser()
+        && isValidId(uid)
+        && isOwner(uid)
+        && isValidUserProgress(incoming(), uid)
+        && incoming().uid == existing().uid
+        && incoming().visibility == existing().visibility
+        && incoming().diff(existing()).affectedKeys().hasOnly(['completedLectureIds', 'updatedAt']);
+      allow delete: if false;
+    }
+  }
+}

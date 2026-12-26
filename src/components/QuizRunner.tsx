@@ -1,0 +1,253 @@
+import { useEffect, useState } from 'react';
+import { ArrowLeft, Lock, RefreshCw } from 'lucide-react';
+import { TestDefinition } from '../data/tests/types';
+import { TestAttempt } from '../types/platform';
+import { GradingSummary, RawAnswerValue, RawAnswersMap } from '../types/quiz';
+import { getSubpartCount, gradeQuiz } from '../utils/grading';
+import { submitOfficialAttempt } from '../services/firestoreData';
+import { QuestionScreen } from './QuestionScreen';
+import { ReviewScreen } from './ReviewScreen';
+import { ResultsScreen } from './ResultsScreen';
+
+export type QuizMode = 'official' | 'practice' | 'view_official';
+
+interface QuizRunnerProps {
+  uid: string;
+  learnerName: string;
+  test: TestDefinition;
+  mode: QuizMode;
+  existingAttempt?: TestAttempt | null;
+  onExit: () => void;
+  onOfficialSubmitted: (attempt: TestAttempt) => void;
+  onStartPractice: () => void;
+}
+
+function draftKey(testId: string, uid: string, mode: QuizMode): string {
+  return `gate2028-draft:${mode}:${testId}:${uid}`;
+}
+
+export function QuizRunner({
+  uid,
+  learnerName,
+  test,
+  mode,
+  existingAttempt,
+  onExit,
+  onOfficialSubmitted,
+  onStartPractice,
+}: QuizRunnerProps) {
+  const [questionIndex, setQuestionIndex] = useState(0);
+  const [subpartIndex, setSubpartIndex] = useState(0);
+  const [slideDirection, setSlideDirection] = useState<'next' | 'prev'>('next');
+  const [view, setView] = useState<'quiz' | 'review' | 'results'>(
+    mode === 'view_official' ? 'results' : 'quiz'
+  );
+  const [rawAnswers, setRawAnswers] = useState<RawAnswersMap>(() => {
+    if (mode === 'view_official' && existingAttempt) return existingAttempt.rawAnswers;
+    if (mode === 'official') {
+      try {
+        const stored = window.localStorage.getItem(draftKey(test.id, uid, mode));
+        if (stored) return JSON.parse(stored) as RawAnswersMap;
+      } catch {
+        // Ignore storage read errors
+      }
+    }
+    return {};
+  });
+  const [grading, setGrading] = useState<GradingSummary | null>(() => {
+    if (mode === 'view_official' && existingAttempt) {
+      return {
+        totalScore: existingAttempt.score,
+        maxScore: existingAttempt.maxScore,
+        percentage: existingAttempt.percentage,
+        results: existingAttempt.results,
+      };
+    }
+    return null;
+  });
+  const [submittedAt, setSubmittedAt] = useState<string>(
+    existingAttempt?.submittedAtIso ?? new Date().toISOString()
+  );
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | undefined>(undefined);
+
+  // Sync draft answers locally for official mode so phone refreshes never wipe answers
+  useEffect(() => {
+    if (mode !== 'official' || view === 'results') return;
+    try {
+      window.localStorage.setItem(draftKey(test.id, uid, mode), JSON.stringify(rawAnswers));
+    } catch {
+      // Ignore quota errors
+    }
+  }, [mode, view, rawAnswers, test.id, uid]);
+
+  const handleChangeAnswer = (questionId: string, value: RawAnswerValue) => {
+    setRawAnswers((prev) => ({ ...prev, [questionId]: value }));
+  };
+
+  const handleBack = () => {
+    const currentQ = test.questions[questionIndex];
+    if (currentQ && getSubpartCount(currentQ) > 1 && subpartIndex > 0) {
+      setSubpartIndex((prev) => prev - 1);
+      return;
+    }
+    if (questionIndex > 0) {
+      const prevIdx = questionIndex - 1;
+      const prevQ = test.questions[prevIdx];
+      setSlideDirection('prev');
+      setQuestionIndex(prevIdx);
+      setSubpartIndex(Math.max(0, getSubpartCount(prevQ) - 1));
+    }
+  };
+
+  const handleNext = () => {
+    const currentQ = test.questions[questionIndex];
+    if (currentQ && getSubpartCount(currentQ) > 1 && subpartIndex < getSubpartCount(currentQ) - 1) {
+      setSubpartIndex((prev) => prev + 1);
+      return;
+    }
+    if (questionIndex < test.questions.length - 1) {
+      setSlideDirection('next');
+      setQuestionIndex((prev) => prev + 1);
+      setSubpartIndex(0);
+    } else {
+      setView('review');
+    }
+  };
+
+  const handleConfirmSubmit = async () => {
+    if (submitting) return;
+    setSubmitError(undefined);
+    const computed = gradeQuiz(rawAnswers, test.questions);
+
+    if (mode === 'practice') {
+      setGrading(computed);
+      setSubmittedAt(new Date().toISOString());
+      setView('results');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    // Official Attempt #1 — atomic Firestore batch write (immutable forever)
+    setSubmitting(true);
+    try {
+      const saved = await submitOfficialAttempt({
+        uid,
+        testId: test.id,
+        folderId: test.folderId,
+        learnerName,
+        rawAnswers,
+        grading: computed,
+      });
+      try {
+        window.localStorage.removeItem(draftKey(test.id, uid, 'official'));
+      } catch {
+        // Ignore
+      }
+      setGrading(computed);
+      setSubmittedAt(saved.attempt.submittedAtIso);
+      setView('results');
+      onOfficialSubmitted(saved.attempt);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch {
+      setSubmitError(
+        'Could not lock your official attempt. Check your internet connection or refresh if you already submitted.'
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (view === 'results' && grading) {
+    return (
+      <ResultsScreen
+        name={mode === 'view_official' && existingAttempt ? existingAttempt.learnerName : learnerName}
+        submittedAt={submittedAt}
+        grading={grading}
+        rawAnswers={rawAnswers}
+        testTitle={test.title}
+        modeLabel={
+          mode === 'practice'
+            ? 'Practice Run (Unranked)'
+            : 'Official Attempt #1'
+        }
+        questions={test.questions}
+        onBackToHub={onExit}
+        onPracticeAgain={onStartPractice}
+      />
+    );
+  }
+
+  return (
+    <div className="min-h-screen w-full flex flex-col">
+      {/* Compact sticky mode banner */}
+      <div
+        className={`w-full border-b-[4px] border-[#161616] px-4 py-2 flex items-center justify-between gap-2 ${
+          mode === 'practice' ? 'bg-[#C3ACFF]' : 'bg-[#FFDE38]'
+        }`}
+      >
+        <button
+          type="button"
+          onClick={onExit}
+          className="h-9 px-3 rounded-[9px] border-[2.5px] border-[#161616] bg-white font-display font-extrabold text-[13px] text-[#161616] flex items-center gap-1.5 cursor-pointer shrink-0"
+        >
+          <ArrowLeft className="w-4 h-4 stroke-[3]" />
+          <span>Tests</span>
+        </button>
+
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="font-display font-extrabold text-[13px] sm:text-[14px] text-[#161616] truncate">
+            {test.title}
+          </span>
+          <span className="bg-[#161616] text-white px-2 py-0.5 rounded-[6px] font-display font-extrabold text-[11px] flex items-center gap-1 shrink-0">
+            {mode === 'practice' ? (
+              <>
+                <RefreshCw className="w-3 h-3 stroke-[3]" />
+                <span>Practice</span>
+              </>
+            ) : (
+              <>
+                <Lock className="w-3 h-3 stroke-[3]" />
+                <span>Official #1</span>
+              </>
+            )}
+          </span>
+        </div>
+      </div>
+
+      {view === 'review' ? (
+        <ReviewScreen
+          name={learnerName}
+          questions={test.questions}
+          rawAnswers={rawAnswers}
+          storageError={submitError}
+          onJumpToQuestion={(idx) => {
+            setQuestionIndex(idx);
+            setSubpartIndex(0);
+            setView('quiz');
+          }}
+          onBackToLast={() => {
+            setQuestionIndex(test.questions.length - 1);
+            setSubpartIndex(0);
+            setView('quiz');
+          }}
+          onConfirmSubmit={() => void handleConfirmSubmit()}
+        />
+      ) : (
+        <QuestionScreen
+          question={test.questions[questionIndex]}
+          questionIndex={questionIndex}
+          totalQuestions={test.questions.length}
+          subpartIndex={subpartIndex}
+          slideDirection={slideDirection}
+          rawAnswer={rawAnswers[test.questions[questionIndex].id]}
+          storageError={submitError}
+          onChangeAnswer={handleChangeAnswer}
+          onChangeSubpart={setSubpartIndex}
+          onBack={handleBack}
+          onNext={handleNext}
+        />
+      )}
+    </div>
+  );
+}

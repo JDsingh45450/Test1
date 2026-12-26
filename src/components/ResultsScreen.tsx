@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Download } from 'lucide-react';
+import { ArrowLeft, Download, RefreshCw } from 'lucide-react';
 import { QUESTIONS } from '../data/questions';
-import { GradeStatus, GradedQuestionResult, GradingSummary, RawAnswersMap } from '../types/quiz';
+import { GradeStatus, GradedQuestionResult, GradingSummary, Question, RawAnswersMap } from '../types/quiz';
 import { formatMarksLabel, formatSubmissionTimestamp } from '../utils/grading';
 import { generateQuizReportPdf, loadLocalPdfFonts } from '../utils/pdf';
 import { CpuDiagram } from './diagrams/CpuDiagram';
@@ -14,6 +14,11 @@ interface ResultsScreenProps {
   grading: GradingSummary;
   rawAnswers: RawAnswersMap;
   storageWarning?: string;
+  testTitle?: string;
+  modeLabel?: string;
+  questions?: Question[];
+  onBackToHub?: () => void;
+  onPracticeAgain?: () => void;
 }
 
 function statusBadgeStyle(status: GradeStatus): string {
@@ -35,6 +40,11 @@ export function ResultsScreen({
   grading,
   rawAnswers,
   storageWarning,
+  testTitle,
+  modeLabel,
+  questions = QUESTIONS,
+  onBackToHub,
+  onPracticeAgain,
 }: ResultsScreenProps) {
   const [downloading, setDownloading] = useState(false);
   const [pdfError, setPdfError] = useState<string | null>(null);
@@ -53,6 +63,8 @@ export function ResultsScreen({
         submittedAt,
         grading,
         fonts,
+        testTitle,
+        modeLabel,
       });
       const blob = new Blob([bytes.buffer as ArrayBuffer], { type: 'application/pdf' });
       const url = URL.createObjectURL(blob);
@@ -61,9 +73,13 @@ export function ResultsScreen({
           .toLowerCase()
           .replace(/[^a-z0-9]+/g, '-')
           .replace(/^-|-$/g, '') || 'learner';
+      const safeTest = (testTitle ?? 'c-quiz')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '');
       const link = document.createElement('a');
       link.href = url;
-      link.download = `c-quiz-report-${safeName}.pdf`;
+      link.download = `${safeTest}-${safeName}.pdf`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -89,15 +105,45 @@ export function ResultsScreen({
           </div>
         )}
 
+        {onBackToHub && (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={onBackToHub}
+              className="brutal-btn brutal-focus min-h-[48px] px-4 bg-white font-display font-extrabold text-[15px] text-[#161616] flex items-center gap-2 cursor-pointer"
+            >
+              <ArrowLeft className="w-4 h-4 stroke-[3]" aria-hidden="true" />
+              <span>Back to Tests</span>
+            </button>
+            {onPracticeAgain && (
+              <button
+                type="button"
+                onClick={onPracticeAgain}
+                className="brutal-btn brutal-focus min-h-[48px] px-4 bg-[#93E8BC] font-display font-extrabold text-[15px] text-[#161616] flex items-center gap-2 cursor-pointer"
+              >
+                <RefreshCw className="w-4 h-4 stroke-[2.8]" aria-hidden="true" />
+                <span>Practice Again</span>
+              </button>
+            )}
+          </div>
+        )}
+
         {/* Arcade victory poster summary card */}
         <section className="brutal-card bg-[#FFDE38] overflow-hidden">
           <div className="h-4 w-full brutal-stripes border-b-[4px] border-[#161616]" aria-hidden="true" />
           <div className="p-5 sm:p-7 flex flex-col gap-5">
             <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
               <div className="flex flex-col gap-1.5 min-w-0">
-                <span className="brutal-stamp bg-white px-2.5 py-0.5 font-display font-extrabold text-[13px] text-[#161616] self-start">
-                  Final report
-                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="brutal-stamp bg-white px-2.5 py-0.5 font-display font-extrabold text-[13px] text-[#161616]">
+                    {modeLabel ?? 'Final report'}
+                  </span>
+                  {testTitle && (
+                    <span className="brutal-stamp bg-[#C3ACFF] px-2.5 py-0.5 font-display font-extrabold text-[13px] text-[#161616]">
+                      {testTitle}
+                    </span>
+                  )}
+                </div>
                 <h1 className="font-display font-extrabold text-[30px] sm:text-[38px] leading-[1.08] tracking-tight text-[#161616] break-words m-0">
                   {name}
                 </h1>
@@ -186,14 +232,14 @@ export function ResultsScreen({
                   {result.prompt}
                 </h2>
 
-                {result.questionId === 'Q1' && (
+                {result.kind === 'diagram_single_fill' && result.questionId === 'Q1' && (
                   <CpuDiagram
                     value={typeof rawAnswers.Q1 === 'string' ? rawAnswers.Q1 : ''}
                     readOnly
                   />
                 )}
 
-                {result.questionId === 'Q2' && (
+                {result.kind === 'diagram_pipeline' && result.questionId === 'Q2' && (
                   <PipelineDiagram
                     values={
                       rawAnswers.Q2 && typeof rawAnswers.Q2 === 'object' && !Array.isArray(rawAnswers.Q2)
@@ -204,16 +250,17 @@ export function ResultsScreen({
                   />
                 )}
 
-                {result.questionId === 'Q5' && (() => {
-                  const q5 = QUESTIONS.find((q) => q.id === 'Q5');
-                  if (!q5 || q5.kind !== 'code_diagram_fills') return null;
+                {result.kind === 'code_diagram_fills' && (() => {
+                  const q = questions.find((item) => item.id === result.questionId);
+                  if (!q || q.kind !== 'code_diagram_fills') return null;
+                  const mapVal = rawAnswers[result.questionId];
                   return (
                     <CodeFillDiagram
-                      codeLines={q5.codeLines}
-                      annotations={q5.annotations}
+                      codeLines={q.codeLines}
+                      annotations={q.annotations}
                       values={
-                        rawAnswers.Q5 && typeof rawAnswers.Q5 === 'object' && !Array.isArray(rawAnswers.Q5)
-                          ? rawAnswers.Q5
+                        mapVal && typeof mapVal === 'object' && !Array.isArray(mapVal)
+                          ? mapVal
                           : {}
                       }
                       readOnly
@@ -221,7 +268,7 @@ export function ResultsScreen({
                   );
                 })()}
 
-                {result.code && result.questionId !== 'Q5' && (
+                {result.code && result.kind !== 'code_diagram_fills' && (
                   <div className="border-[3px] border-[#161616] rounded-[12px] overflow-hidden bg-[#FFF8E8]">
                     <div className="bg-[#161616] px-3 py-1 font-mono font-bold text-[11px] text-[#FFF8E8]">
                       snippet.c
