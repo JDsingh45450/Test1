@@ -4,6 +4,14 @@ import { formatMarksLabel, validateFillInput } from '../utils/grading';
 import { CpuDiagram } from './diagrams/CpuDiagram';
 import { PipelineDiagram } from './diagrams/PipelineDiagram';
 import { CodeFillDiagram } from './diagrams/CodeFillDiagram';
+import {
+  BrutalAsterisk,
+  BrutalBackdropShapes,
+  BrutalMascotByType,
+  BrutalStickerBurst,
+  BrutalZigZag,
+  getBrutalTheme,
+} from './brutal/BrutalDecor';
 
 interface QuestionScreenProps {
   question: Question;
@@ -19,20 +27,41 @@ interface QuestionScreenProps {
   onNext: () => void;
 }
 
-function CodeWindow({ code, label = 'program.c' }: { code: string; label?: string }) {
+function CodeWindow({
+  code,
+  label = 'program.c',
+  barBg = '#111111',
+  barText = '#FFD60A',
+  shadowHex = '#2563EB',
+}: {
+  code: string;
+  label?: string;
+  barBg?: string;
+  barText?: string;
+  shadowHex?: string;
+}) {
   return (
-    <div className="brutal-code-shell w-full">
-      <div className="bg-[#161616] px-3.5 py-2 flex items-center justify-between gap-3">
+    <div
+      className="brutal-code-shell w-full"
+      style={{ boxShadow: `6px 6px 0 0 ${shadowHex}` }}
+    >
+      <div
+        className="px-3.5 py-2 border-b-[3.5px] border-[#111111] flex items-center justify-between gap-3"
+        style={{ backgroundColor: barBg }}
+      >
         <div className="flex items-center gap-1.5" aria-hidden="true">
-          <span className="w-3.5 h-3.5 bg-[#FF85B5] border-2 border-[#FFF8E8] rounded-[3px] block" />
-          <span className="w-3.5 h-3.5 bg-[#FFDE38] border-2 border-[#FFF8E8] rounded-[3px] block" />
-          <span className="w-3.5 h-3.5 bg-[#93E8BC] border-2 border-[#FFF8E8] rounded-[3px] block" />
+          <span className="w-3.5 h-3.5 bg-[#FF6B1A] border-2 border-[#111111] rounded-[3px] block" />
+          <span className="w-3.5 h-3.5 bg-[#FFD60A] border-2 border-[#111111] rounded-[3px] block" />
+          <span className="w-3.5 h-3.5 bg-[#B8F229] border-2 border-[#111111] rounded-[3px] block" />
         </div>
-        <span className="font-mono font-bold text-[12px] text-[#FFF8E8] tracking-wide">
+        <span
+          className="font-mono font-extrabold text-[12px] tracking-wide"
+          style={{ color: barText }}
+        >
           {label}
         </span>
       </div>
-      <pre className="brutal-code-inner w-full p-4 m-0 text-[#161616] whitespace-pre bg-white">
+      <pre className="brutal-code-inner w-full p-4 m-0 text-[#111111] whitespace-pre bg-white">
         <code>{code}</code>
       </pre>
     </div>
@@ -93,28 +122,41 @@ export function QuestionScreen({
 
   const slideClass = slideDirection === 'next' ? 'animate-slide-next' : 'animate-slide-prev';
 
-  const ribbonColor =
-    question.marks >= 5
-      ? 'bg-[#FF85B5]'
-      : question.marks >= 2
-        ? 'bg-[#C3ACFF]'
-        : 'bg-[#FFDE38]';
+  const theme = getBrutalTheme(questionIndex);
 
   return (
-    <main className="brutal-canvas min-h-screen w-full px-4 sm:px-6 py-6 sm:py-9 overflow-x-hidden">
-      <div className="mx-auto w-full max-w-[720px] flex flex-col gap-6">
+    <main className="brutal-canvas min-h-screen w-full px-4 sm:px-6 py-6 sm:py-9 overflow-x-hidden relative">
+      <BrutalBackdropShapes />
+
+      <div className="relative z-10 mx-auto w-full max-w-[720px] flex flex-col gap-5 sm:gap-6">
         {/* Bold comic-zine progress header card */}
         <header className="brutal-card bg-white p-4 flex flex-col gap-3">
           <div className="flex items-center justify-between gap-3">
-            <span className="brutal-stamp bg-[#FFDE38] px-3 py-1 font-display font-extrabold text-[16px] sm:text-[17px] text-[#161616] tabular-nums">
-              Q{question.number} of {totalQuestions}
-            </span>
-            <span className="brutal-stamp bg-[#FF85B5] px-3 py-1 font-display font-extrabold text-[15px] sm:text-[16px] text-[#161616] tabular-nums">
-              {formatMarksLabel(question.marks)}
-            </span>
+            <div className="flex items-center gap-2 min-w-0">
+              <span
+                className="brutal-stamp px-3 py-1 font-display font-extrabold text-[15px] sm:text-[17px] tabular-nums shrink-0"
+                style={{ backgroundColor: theme.headerBg, color: theme.headerText }}
+              >
+                Q{question.number} / {totalQuestions}
+              </span>
+              <span className="hidden sm:inline-block font-mono font-extrabold text-[11px] tracking-widest uppercase text-[#111111]/75 truncate">
+                {theme.tagLabel}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <BrutalAsterisk size={22} color={theme.badgeBg} className="hidden sm:block" />
+              <span
+                className="brutal-stamp px-3 py-1 font-display font-extrabold text-[14px] sm:text-[15px] tabular-nums"
+                style={{ backgroundColor: theme.badgeBg, color: theme.badgeText }}
+              >
+                {formatMarksLabel(question.marks)}
+              </span>
+            </div>
           </div>
+
           <div
-            className="w-full h-[14px] bg-[#FFF8E8] border-[3px] border-[#161616] rounded-full overflow-hidden p-[1px]"
+            className="w-full h-[16px] bg-[#F6EFE2] border-[3px] border-[#111111] rounded-full overflow-hidden p-[1px]"
             role="progressbar"
             aria-valuenow={question.number}
             aria-valuemin={1}
@@ -122,7 +164,7 @@ export function QuestionScreen({
             aria-label={`Question ${question.number} of ${totalQuestions}`}
           >
             <div
-              className="h-full brutal-stripes rounded-full border-r-[3px] border-[#161616] transition-[width] duration-200 ease-out"
+              className={`h-full ${theme.stripeClass} brutal-stripe-move rounded-full border-r-[3px] border-[#111111] transition-[width] duration-250 ease-out`}
               style={{ width: `${progressPercent}%` }}
             />
           </div>
@@ -131,7 +173,7 @@ export function QuestionScreen({
         {storageError && (
           <div
             role="alert"
-            className="brutal-card-sm w-full bg-[#FF85B5] p-3.5 text-[15px] font-extrabold text-[#161616]"
+            className="brutal-card-sm w-full bg-[#FF4238] text-white p-3.5 text-[15px] font-extrabold"
           >
             {storageError}
           </div>
@@ -142,24 +184,65 @@ export function QuestionScreen({
           key={question.id}
           className={`${slideClass} w-full flex flex-col gap-5 text-left`}
         >
-          {/* Prompt card with solid colored top band */}
-          <div className="brutal-card bg-white overflow-hidden">
-            <div className={`h-3 w-full border-b-[4px] border-[#161616] ${ribbonColor}`} aria-hidden="true" />
-            <div className="p-4 sm:p-6 flex flex-col gap-2.5">
-              <h1 className="font-display font-extrabold text-[24px] sm:text-[30px] leading-[1.18] tracking-tight text-[#161616]">
+          {/* Prompt card with themed header band + peeking mascot */}
+          <div className="brutal-card bg-white overflow-visible relative">
+            <BrutalStickerBurst
+              bg={theme.badgeBg}
+              textColor={theme.badgeText}
+              size={58}
+              className="hidden sm:flex absolute -top-5 -right-4 z-20"
+            >
+              Q{String(question.number).padStart(2, '0')}
+            </BrutalStickerBurst>
+
+            <div
+              className={`h-3.5 w-full rounded-t-[10px] border-b-[4px] border-[#111111] ${theme.stripeClass} brutal-stripe-move`}
+              aria-hidden="true"
+            />
+            <div className="p-4 sm:p-6 flex flex-col gap-3">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <BrutalMascotByType type={theme.mascot} size={50} />
+                  <span
+                    className="brutal-stamp px-2.5 py-0.5 font-mono font-extrabold text-[11px] uppercase tracking-wider"
+                    style={{ backgroundColor: theme.headerBg, color: theme.headerText }}
+                  >
+                    {theme.tagLabel}
+                  </span>
+                </div>
+                <BrutalZigZag width={52} color={theme.headerBg} className="hidden sm:block" />
+              </div>
+
+              <h1 className="font-display font-extrabold text-[23px] sm:text-[29px] leading-[1.18] tracking-tight text-[#111111] m-0">
                 {question.prompt}
               </h1>
-              <p className="font-sans font-medium text-[16px] sm:text-[18px] leading-[1.5] text-[#161616]/85 m-0">
+              <p className="font-sans font-bold text-[15px] sm:text-[17px] leading-[1.5] text-[#111111]/80 m-0">
                 {question.instruction}
               </p>
             </div>
           </div>
 
           {/* Code block inside framed C window */}
-          {question.code && <CodeWindow code={question.code} label="snippet.c" />}
+          {question.code && (
+            <CodeWindow
+              code={question.code}
+              label="snippet.c"
+              barBg={theme.codeBarBg}
+              barText={theme.codeBarText}
+              shadowHex={theme.shadowHex}
+            />
+          )}
 
           {/* Command line below code */}
-          {question.command && <CodeWindow code={question.command} label="terminal" />}
+          {question.command && (
+            <CodeWindow
+              code={question.command}
+              label="terminal"
+              barBg="#2563EB"
+              barText="#FFD60A"
+              shadowHex="#111111"
+            />
+          )}
 
           {/* Answer controls by question kind */}
           {question.kind === 'diagram_single_fill' && (
@@ -222,7 +305,7 @@ export function QuestionScreen({
                 <p
                   id={`fill-error-${question.id}`}
                   role="alert"
-                  className="brutal-card-sm text-[15px] font-extrabold text-[#161616] bg-[#FF85B5] px-4 py-2.5 m-0"
+                  className="brutal-card-sm text-[15px] font-extrabold text-white bg-[#FF4238] px-4 py-2.5 m-0"
                 >
                   {fillError}
                 </p>
@@ -265,12 +348,12 @@ export function QuestionScreen({
                         role="tab"
                         aria-selected={isActive}
                         onClick={() => onChangeSubpart(idx)}
-                        className={`brutal-focus min-h-[48px] min-w-[58px] px-3.5 rounded-[12px] border-[3px] border-[#161616] font-mono font-bold text-[15px] tabular-nums cursor-pointer transition-transform active:translate-x-[2px] active:translate-y-[2px] ${
+                        className={`brutal-focus min-h-[48px] min-w-[58px] px-3.5 rounded-[12px] border-[3px] border-[#111111] font-mono font-bold text-[15px] tabular-nums cursor-pointer transition-transform active:translate-x-[2px] active:translate-y-[2px] ${
                           isActive
-                            ? 'bg-[#FFDE38] shadow-[4px_4px_0_0_#161616]'
+                            ? 'bg-[#FFD60A] shadow-[4px_4px_0_0_#111111]'
                             : answered
-                              ? 'bg-[#C3ACFF] shadow-[3px_3px_0_0_#161616]'
-                              : 'bg-white shadow-[3px_3px_0_0_#161616]'
+                              ? 'bg-[#22C3E6] shadow-[3px_3px_0_0_#111111]'
+                              : 'bg-white shadow-[3px_3px_0_0_#111111]'
                         }`}
                       >
                         {row.valueLabel}
@@ -281,11 +364,11 @@ export function QuestionScreen({
                 </div>
 
                 {/* Active row poster banner */}
-                <div className="brutal-card-sm bg-[#FFDE38] px-4 py-3.5 flex items-center justify-between gap-4">
-                  <span className="font-display font-extrabold text-[24px] text-[#161616] tabular-nums">
+                <div className="brutal-card-sm bg-[#FFD60A] px-4 py-3.5 flex items-center justify-between gap-4">
+                  <span className="font-display font-extrabold text-[24px] text-[#111111] tabular-nums">
                     Convert: {activeRow.valueLabel}
                   </span>
-                  <span className="bg-white border-[3px] border-[#161616] rounded-[8px] px-2.5 py-1 font-display font-bold text-[14px] text-[#161616] tabular-nums">
+                  <span className="bg-white border-[3px] border-[#111111] rounded-[8px] px-2.5 py-1 font-display font-bold text-[14px] text-[#111111] tabular-nums">
                     Part {safeIdx + 1} / {question.rows.length}
                   </span>
                 </div>
@@ -322,14 +405,14 @@ export function QuestionScreen({
                         <span
                           aria-hidden="true"
                           className={`w-7 h-7 shrink-0 rounded-full border-[3px] border-[#161616] flex items-center justify-center peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#161616] ${
-                            isSelected ? 'bg-[#161616] text-[#FFDE38]' : 'bg-white'
+                            isSelected ? 'bg-[#161616] text-[#FFD60A]' : 'bg-white'
                           }`}
                         >
                           {isSelected && <Check className="w-4 h-4 stroke-[3.5]" />}
                         </span>
                         <span
                           className={`w-8 h-8 shrink-0 rounded-[8px] border-[3px] border-[#161616] flex items-center justify-center font-display font-extrabold text-[15px] ${
-                            isSelected ? 'bg-[#161616] text-[#FFDE38]' : 'bg-[#FFF8E8] text-[#161616]'
+                            isSelected ? 'bg-[#161616] text-[#FFD60A]' : 'bg-[#FFF8E8] text-[#161616]'
                           }`}
                         >
                           {opt.key}
@@ -371,14 +454,14 @@ export function QuestionScreen({
                     <span
                       aria-hidden="true"
                       className={`w-7 h-7 shrink-0 rounded-full border-[3px] border-[#161616] flex items-center justify-center peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#161616] ${
-                        isSelected ? 'bg-[#161616] text-[#FFDE38]' : 'bg-white'
+                        isSelected ? 'bg-[#161616] text-[#FFD60A]' : 'bg-white'
                       }`}
                     >
                       {isSelected && <Check className="w-4 h-4 stroke-[3.5]" />}
                     </span>
                     <span
                       className={`w-8 h-8 shrink-0 rounded-[8px] border-[3px] border-[#161616] flex items-center justify-center font-display font-extrabold text-[15px] ${
-                        isSelected ? 'bg-[#161616] text-[#FFDE38]' : 'bg-[#FFF8E8] text-[#161616]'
+                        isSelected ? 'bg-[#161616] text-[#FFD60A]' : 'bg-[#FFF8E8] text-[#161616]'
                       }`}
                     >
                       {opt.key}
@@ -418,14 +501,14 @@ export function QuestionScreen({
                     <span
                       aria-hidden="true"
                       className={`w-7 h-7 shrink-0 rounded-[7px] border-[3px] border-[#161616] flex items-center justify-center peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#161616] ${
-                        isSelected ? 'bg-[#161616] text-[#FFDE38]' : 'bg-white'
+                        isSelected ? 'bg-[#161616] text-[#FFD60A]' : 'bg-white'
                       }`}
                     >
                       {isSelected && <Check className="w-4.5 h-4.5 stroke-[3.5]" />}
                     </span>
                     <span
                       className={`w-8 h-8 shrink-0 rounded-[8px] border-[3px] border-[#161616] flex items-center justify-center font-display font-extrabold text-[15px] ${
-                        isSelected ? 'bg-[#161616] text-[#FFDE38]' : 'bg-[#FFF8E8] text-[#161616]'
+                        isSelected ? 'bg-[#161616] text-[#FFD60A]' : 'bg-[#FFF8E8] text-[#161616]'
                       }`}
                     >
                       {opt.key}
@@ -461,8 +544,8 @@ export function QuestionScreen({
           <button
             type="button"
             onClick={onNext}
-            className={`brutal-btn brutal-focus min-h-[54px] px-7 text-[#161616] font-display font-extrabold text-[19px] flex items-center gap-2 cursor-pointer ${
-              isLastQuestion ? 'bg-[#FF85B5]' : 'bg-[#FFDE38]'
+            className={`brutal-btn brutal-focus min-h-[54px] px-7 text-[#111111] font-display font-extrabold text-[19px] flex items-center gap-2 cursor-pointer ${
+              isLastQuestion ? 'bg-[#FF6B1A]' : 'bg-[#FFD60A]'
             }`}
           >
             <span>{isLastQuestion ? 'Review' : 'Next'}</span>

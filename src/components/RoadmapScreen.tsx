@@ -18,7 +18,11 @@ import {
   updateRoadmapSubject,
 } from '../services/firestoreData';
 import { roundPercentage } from '../utils/grading';
-import { PandaMascot } from './mascots/PandaMascot';
+import {
+  BrutalAsterisk,
+  BrutalMugBuddy,
+  BrutalSunBadge,
+} from './brutal/BrutalDecor';
 
 interface RoadmapScreenProps {
   uid: string;
@@ -137,38 +141,50 @@ export function RoadmapScreen({
 
   return (
     <div className="w-full flex flex-col gap-6 text-left">
-      <PandaMascot
-        size="sm"
-        mood={totalPct === 100 && totalLectures > 0 ? 'cheer' : 'happy'}
-        speech={
-          totalLectures === 0
-            ? isAdmin
-              ? 'Your roadmap is empty! Add your first Subject → Chapter → Lecture below.'
-              : 'The admin has not added lectures yet. Check back soon!'
-            : `You finished ${totalDone} of ${totalLectures} lectures (${totalPct.toFixed(1)}%). Keep ticking them off to climb the Syllabus Leaderboard!`
-        }
-      />
+      {/* Mascot Study Fuel Banner */}
+      <section className="brutal-pop-in brutal-card bg-[#22C3E6] p-4 flex items-center gap-3.5">
+        <BrutalMugBuddy size={62} className="brutal-float-a" />
+        <div className="bg-white border-[3px] border-[#111111] rounded-[12px] shadow-[4px_4px_0_0_#111111] px-3.5 py-2.5 flex-1 min-w-0">
+          <span className="font-mono font-extrabold text-[10px] tracking-[0.12em] text-[#FF6B1A] uppercase block mb-0.5">
+            SYLLABUS QUEST
+          </span>
+          <p className="font-sans font-bold text-[13px] sm:text-[14px] leading-[1.4] text-[#111111] m-0">
+            {totalLectures === 0
+              ? isAdmin
+                ? 'Your roadmap is empty! Add your first Subject → Chapter → Lecture below.'
+                : 'No lectures added yet. Check back soon!'
+              : `You finished ${totalDone} of ${totalLectures} lectures (${totalPct.toFixed(1)}%). Tick them off to climb the Syllabus Ranks!`}
+          </p>
+        </div>
+        <div className="hidden sm:block shrink-0">
+          <BrutalSunBadge size={54} petalColor="#B8F229" faceColor="#FFD60A" />
+        </div>
+      </section>
 
       {/* Overall Syllabus Progress Poster */}
-      <section className="brutal-card bg-[#C3ACFF] overflow-hidden">
-        <div className="h-3.5 w-full brutal-stripes-mint border-b-[4px] border-[#161616]" aria-hidden="true" />
+      <section className="brutal-pop-in brutal-card-cobalt bg-[#2563EB] overflow-hidden" style={{ animationDelay: '70ms' }}>
+        <div
+          className="h-3.5 w-full brutal-stripes-lime brutal-stripe-move border-b-[4px] border-[#111111]"
+          aria-hidden="true"
+        />
         <div className="p-5 flex flex-col gap-3">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
-              <h1 className="font-display font-extrabold text-[26px] text-[#161616] m-0">
-                Course Roadmap
+              <h1 className="font-display font-extrabold text-[26px] text-white m-0 flex items-center gap-2">
+                <span>Course Roadmap</span>
+                <BrutalAsterisk size={22} color="#FFD60A" />
               </h1>
-              <p className="font-sans font-bold text-[14px] text-[#161616]/80 m-0">
+              <p className="font-sans font-bold text-[14px] text-white/90 m-0">
                 {totalDone} / {totalLectures} lectures completed
               </p>
             </div>
-            <span className="bg-white border-[3px] border-[#161616] rounded-[10px] px-3 py-1 font-display font-extrabold text-[22px] text-[#161616] tabular-nums">
+            <span className="bg-[#FFD60A] border-[3px] border-[#111111] rounded-[10px] shadow-[3px_3px_0_0_#111111] px-3 py-1 font-display font-extrabold text-[22px] text-[#111111] tabular-nums">
               {totalPct.toFixed(1)}%
             </span>
           </div>
-          <div className="w-full h-[14px] bg-white border-[3px] border-[#161616] rounded-full overflow-hidden">
+          <div className="w-full h-[16px] bg-white border-[3px] border-[#111111] rounded-full overflow-hidden p-[1px]">
             <div
-              className="h-full bg-[#93E8BC] border-r-[3px] border-[#161616] transition-[width] duration-200"
+              className="h-full rounded-full brutal-stripes-lime brutal-stripe-move border-r-[3px] border-[#111111] transition-[width] duration-300"
               style={{ width: `${totalPct}%` }}
             />
           </div>
@@ -178,7 +194,7 @@ export function RoadmapScreen({
       {error && (
         <p
           role="alert"
-          className="brutal-card-sm bg-[#FF85B5] px-4 py-3 text-[14px] font-extrabold text-[#161616] m-0"
+          className="brutal-card-sm bg-[#FF4238] text-white px-4 py-3 text-[14px] font-extrabold m-0"
         >
           {error}
         </p>
@@ -228,7 +244,7 @@ export function RoadmapScreen({
       {editTarget && (
         <form
           onSubmit={handleSaveEdit}
-          className="brutal-card bg-[#93E8BC] p-4 flex flex-col gap-2.5"
+          className="brutal-card bg-[#5EEAA0] p-4 flex flex-col gap-2.5"
         >
           <span className="font-display font-extrabold text-[15px] text-[#161616]">
             Editing {editTarget.kind}
@@ -343,7 +359,7 @@ export function RoadmapScreen({
                             )
                           )
                         }
-                        className="w-8 h-8 rounded-[8px] bg-[#FF85B5] border-[2.5px] border-[#161616] flex items-center justify-center cursor-pointer"
+                        className="w-8 h-8 rounded-[8px] bg-[#FF6B1A] border-[2.5px] border-[#111111] flex items-center justify-center cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5 stroke-[2.8]" />
                       </button>
@@ -353,9 +369,9 @@ export function RoadmapScreen({
               </div>
 
               {isSubOpen && (
-                <div className="p-4 flex flex-col gap-3.5 bg-[#FFF8E8]">
+                <div className="brutal-expand p-4 flex flex-col gap-3.5 bg-[#FFFDF7]">
                   {subChapters.length === 0 && (
-                    <p className="font-sans font-bold text-[14px] text-[#161616]/65 m-0">
+                    <p className="font-sans font-bold text-[14px] text-[#111111]/65 m-0">
                       No chapters yet.
                     </p>
                   )}
@@ -368,11 +384,11 @@ export function RoadmapScreen({
                     return (
                       <div
                         key={chapter.id}
-                        className="bg-white border-[3px] border-[#161616] rounded-[12px] overflow-hidden"
+                        className="bg-white border-[3px] border-[#111111] rounded-[12px] overflow-hidden shadow-[3px_3px_0_0_#111111]"
                       >
                         <div
-                          className={`bg-[#C3ACFF] px-3.5 py-2.5 flex items-center justify-between gap-2 ${
-                            isChOpen ? 'border-b-[3px] border-[#161616]' : ''
+                          className={`bg-[#22C3E6] px-3.5 py-2.5 flex items-center justify-between gap-2 ${
+                            isChOpen ? 'border-b-[3px] border-[#111111]' : ''
                           }`}
                         >
                           <button
@@ -423,7 +439,7 @@ export function RoadmapScreen({
                                       )
                                     )
                                   }
-                                  className="w-7 h-7 rounded-[6px] bg-[#FF85B5] border-[2px] border-[#161616] flex items-center justify-center cursor-pointer"
+                                  className="w-7 h-7 rounded-[6px] bg-[#FF6B1A] border-[2px] border-[#111111] flex items-center justify-center cursor-pointer"
                                 >
                                   <Trash2 className="w-3 h-3 stroke-[2.8]" />
                                 </button>
@@ -433,14 +449,14 @@ export function RoadmapScreen({
                         </div>
 
                         {isChOpen && (
-                          <div className="p-3 flex flex-col gap-2">
+                          <div className="brutal-expand p-3 flex flex-col gap-2">
                             {chLectures.map((lecture) => {
                               const checked = completedSet.has(lecture.id);
                               return (
                                 <div
                                   key={lecture.id}
-                                  className={`flex items-center justify-between gap-2 px-3 py-2.5 rounded-[10px] border-[2.5px] border-[#161616] transition-colors ${
-                                    checked ? 'bg-[#93E8BC]' : 'bg-[#FFF8E8]'
+                                  className={`flex items-center justify-between gap-2 px-3 py-2.5 rounded-[10px] border-[2.5px] border-[#111111] transition-colors ${
+                                    checked ? 'bg-[#B8F229]' : 'bg-[#F6EFE2]'
                                   }`}
                                 >
                                   <button
@@ -449,8 +465,8 @@ export function RoadmapScreen({
                                     className="flex items-center gap-3 flex-1 min-w-0 text-left bg-transparent border-0 p-0 cursor-pointer"
                                   >
                                     <span
-                                      className={`w-6 h-6 rounded-[6px] border-[2.5px] border-[#161616] flex items-center justify-center shrink-0 ${
-                                        checked ? 'bg-[#161616] text-[#93E8BC]' : 'bg-white'
+                                      className={`w-6 h-6 rounded-[6px] border-[2.5px] border-[#111111] flex items-center justify-center shrink-0 transition-transform ${
+                                        checked ? 'bg-[#111111] text-[#B8F229] scale-105' : 'bg-white'
                                       }`}
                                     >
                                       {checked && <Check className="w-4 h-4 stroke-[3.5]" />}
@@ -489,7 +505,7 @@ export function RoadmapScreen({
                                             deleteRoadmapLecture(lecture.id)
                                           )
                                         }
-                                        className="w-7 h-7 rounded-[6px] bg-[#FF85B5] border-[2px] border-[#161616] flex items-center justify-center cursor-pointer"
+                                        className="w-7 h-7 rounded-[6px] bg-[#FF6B1A] border-[2px] border-[#111111] flex items-center justify-center cursor-pointer"
                                       >
                                         <Trash2 className="w-3 h-3 stroke-[2.8]" />
                                       </button>
@@ -520,7 +536,7 @@ export function RoadmapScreen({
                                 <button
                                   type="submit"
                                   disabled={busyId === `add-lec-${chapter.id}`}
-                                  className="h-10 px-3.5 rounded-[9px] border-[2.5px] border-[#161616] bg-[#FFDE38] font-display font-extrabold text-[13px] cursor-pointer"
+                                  className="h-10 px-3.5 rounded-[9px] border-[2.5px] border-[#111111] bg-[#FFD60A] font-display font-extrabold text-[13px] cursor-pointer"
                                 >
                                   + Lec
                                 </button>
@@ -553,7 +569,7 @@ export function RoadmapScreen({
                       <button
                         type="submit"
                         disabled={busyId === `add-ch-${subject.id}`}
-                        className="h-10 px-3.5 rounded-[9px] border-[2.5px] border-[#161616] bg-[#C3ACFF] font-display font-extrabold text-[13px] cursor-pointer"
+                        className="h-10 px-3.5 rounded-[9px] border-[2.5px] border-[#111111] bg-[#22C3E6] font-display font-extrabold text-[13px] cursor-pointer"
                       >
                         + Chapter
                       </button>

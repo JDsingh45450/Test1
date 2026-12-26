@@ -98,16 +98,16 @@ export function ProfileModal({ onClose }: ProfileModalProps) {
       aria-labelledby="profile-settings-title"
     >
       <div className="brutal-card bg-white w-full max-w-[460px] overflow-hidden my-auto">
-        <div className="bg-[#FFDE38] border-b-[4px] border-[#161616] px-5 py-3.5 flex items-center justify-between gap-3">
+        <div className="bg-[#FFD60A] border-b-[4px] border-[#111111] px-5 py-3.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <h2
               id="profile-settings-title"
-              className="font-display font-extrabold text-[22px] text-[#161616] m-0"
+              className="font-display font-extrabold text-[22px] text-[#111111] m-0"
             >
               Profile & Avatar
             </h2>
             {isAdmin && (
-              <span className="bg-[#161616] text-[#FFDE38] px-2 py-0.5 rounded-[6px] font-display font-extrabold text-[11px]">
+              <span className="bg-[#111111] text-[#FFD60A] px-2 py-0.5 rounded-[6px] font-display font-extrabold text-[11px]">
                 ADMIN
               </span>
             )}
@@ -178,10 +178,10 @@ export function ProfileModal({ onClose }: ProfileModalProps) {
                       setPresetId(preset.id);
                       setAvatarType('preset');
                     }}
-                    className={`brutal-focus flex flex-col items-center gap-1 p-1.5 rounded-[12px] border-[3px] border-[#161616] cursor-pointer transition-transform ${
+                    className={`brutal-focus flex flex-col items-center gap-1 p-1.5 rounded-[12px] border-[3px] border-[#111111] cursor-pointer transition-transform ${
                       selected
-                        ? 'bg-[#C3ACFF] shadow-[4px_4px_0_0_#161616] -translate-y-0.5'
-                        : 'bg-white shadow-[2px_2px_0_0_#161616]'
+                        ? 'bg-[#22C3E6] shadow-[4px_4px_0_0_#111111] -translate-y-0.5'
+                        : 'bg-white shadow-[2px_2px_0_0_#111111]'
                     }`}
                   >
                     <div
@@ -211,7 +211,7 @@ export function ProfileModal({ onClose }: ProfileModalProps) {
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
-              className="brutal-btn brutal-focus flex-1 min-w-[140px] min-h-[48px] px-4 bg-[#93E8BC] font-display font-extrabold text-[15px] text-[#161616] flex items-center justify-center gap-2 cursor-pointer"
+              className="brutal-btn brutal-focus flex-1 min-w-[140px] min-h-[48px] px-4 bg-[#5EEAA0] font-display font-extrabold text-[15px] text-[#111111] flex items-center justify-center gap-2 cursor-pointer"
             >
               <Upload className="w-4 h-4 stroke-[3]" />
               <span>Upload DP</span>
@@ -220,8 +220,8 @@ export function ProfileModal({ onClose }: ProfileModalProps) {
               <button
                 type="button"
                 onClick={() => setAvatarType('google')}
-                className={`brutal-btn brutal-focus min-h-[48px] px-4 font-display font-extrabold text-[15px] text-[#161616] cursor-pointer ${
-                  avatarType === 'google' ? 'bg-[#C3ACFF]' : 'bg-white'
+                className={`brutal-btn brutal-focus min-h-[48px] px-4 font-display font-extrabold text-[15px] text-[#111111] cursor-pointer ${
+                  avatarType === 'google' ? 'bg-[#22C3E6]' : 'bg-white'
                 }`}
               >
                 Use Google Photo
@@ -232,7 +232,7 @@ export function ProfileModal({ onClose }: ProfileModalProps) {
           {error && (
             <p
               role="alert"
-              className="brutal-card-sm bg-[#FF85B5] px-4 py-2.5 text-[14px] font-extrabold text-[#161616] m-0"
+              className="brutal-card-sm bg-[#FF4238] px-4 py-2.5 text-[14px] font-extrabold text-white m-0"
             >
               {error}
             </p>
@@ -253,7 +253,7 @@ export function ProfileModal({ onClose }: ProfileModalProps) {
             <button
               type="submit"
               disabled={saving}
-              className="brutal-btn brutal-focus min-h-[50px] px-7 bg-[#FFDE38] font-display font-extrabold text-[17px] text-[#161616] cursor-pointer"
+              className="brutal-btn brutal-focus min-h-[50px] px-7 bg-[#FFD60A] font-display font-extrabold text-[17px] text-[#111111] cursor-pointer"
             >
               {saving ? 'Saving...' : 'Save'}
             </button>

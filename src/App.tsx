@@ -18,6 +18,11 @@ import {
   saveUserProgress,
 } from './services/firestoreData';
 import { TestAttempt } from './types/platform';
+import {
+  BrutalAsterisk,
+  BrutalBackdropShapes,
+  BrutalMarquee,
+} from './components/brutal/BrutalDecor';
 
 type Tab = 'tests' | 'roadmap' | 'leaderboard';
 
@@ -83,9 +88,9 @@ function PlatformShell() {
   if (!authReady) {
     return (
       <main className="brutal-canvas min-h-screen w-full flex items-center justify-center p-6">
-        <div className="brutal-card bg-white p-6 flex flex-col items-center gap-3">
+        <div className="brutal-card bg-white p-6 flex flex-col items-center gap-3 brutal-pop-in">
           <PandaMascot size="sm" mood="happy" />
-          <p className="font-display font-extrabold text-[18px] text-[#161616] m-0">
+          <p className="font-display font-extrabold text-[18px] text-[#111111] m-0">
             Loading Study Hub...
           </p>
         </div>
@@ -179,16 +184,24 @@ function PlatformShell() {
   }
 
   return (
-    <div className="brutal-canvas min-h-screen w-full overflow-x-hidden flex flex-col">
+    <div className="brutal-canvas min-h-screen w-full overflow-x-hidden flex flex-col relative">
+      <BrutalBackdropShapes />
+
+      {/* Top Kinetic Ticker */}
+      <div className="relative z-30">
+        <BrutalMarquee />
+      </div>
+
       {/* Bold Single-Line Top Bar */}
-      <header className="sticky top-0 z-30 bg-[#FFF8E8]/95 border-b-[4px] border-[#161616] px-3 sm:px-6 py-2.5">
+      <header className="sticky top-0 z-30 bg-[#FFFDF7]/95 border-b-[4px] border-[#111111] px-3 sm:px-6 py-2.5">
         <div className="mx-auto w-full max-w-[820px] flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="brutal-stamp bg-[#FFDE38] px-2.5 py-1 font-display font-extrabold text-[15px] sm:text-[17px] text-[#161616] whitespace-nowrap">
-              GATE 2028
+            <span className="brutal-stamp bg-[#FFD60A] px-2.5 py-1 font-display font-extrabold text-[15px] sm:text-[17px] text-[#111111] whitespace-nowrap flex items-center gap-1.5">
+              <BrutalAsterisk size={16} color="#B8F229" />
+              <span>GATE 2028</span>
             </span>
             {isAdmin && (
-              <span className="hidden sm:inline-block bg-[#161616] text-[#FFDE38] px-2 py-0.5 rounded-[6px] font-display font-extrabold text-[11px] shrink-0">
+              <span className="hidden sm:inline-block bg-[#111111] text-[#B8F229] px-2 py-0.5 rounded-[6px] font-mono font-extrabold text-[11px] shrink-0">
                 ADMIN
               </span>
             )}
@@ -200,10 +213,10 @@ function PlatformShell() {
               onClick={() => void loadCohort()}
               disabled={loadingCohort}
               aria-label="Refresh cohort data"
-              className="w-10 h-10 rounded-[10px] border-[3px] border-[#161616] bg-white shadow-[3px_3px_0_0_#161616] flex items-center justify-center cursor-pointer active:translate-x-[1px] active:translate-y-[1px]"
+              className="w-10 h-10 rounded-[10px] border-[3px] border-[#111111] bg-[#22C3E6] shadow-[3px_3px_0_0_#111111] flex items-center justify-center cursor-pointer active:translate-x-[1px] active:translate-y-[1px] transition-transform hover:-translate-y-0.5"
             >
               <RefreshCw
-                className={`w-4 h-4 stroke-[3] text-[#161616] ${loadingCohort ? 'animate-spin' : ''}`}
+                className={`w-4 h-4 stroke-[3] text-[#111111] ${loadingCohort ? 'animate-spin' : ''}`}
               />
             </button>
 
@@ -211,7 +224,7 @@ function PlatformShell() {
               type="button"
               onClick={() => setShowProfileModal(true)}
               aria-label="Open profile settings"
-              className="flex items-center gap-2 pr-2.5 pl-1 py-1 rounded-[12px] border-[3px] border-[#161616] bg-white shadow-[3px_3px_0_0_#161616] cursor-pointer active:translate-x-[1px] active:translate-y-[1px] max-w-[165px]"
+              className="flex items-center gap-2 px-1 sm:pr-2.5 sm:pl-1 py-1 rounded-[12px] border-[3px] border-[#111111] bg-white shadow-[3px_3px_0_0_#111111] cursor-pointer active:translate-x-[1px] active:translate-y-[1px] transition-transform hover:-translate-y-0.5 max-w-[165px]"
             >
               <AnimalAvatar
                 presetId={profile?.presetId ?? 'panda'}
@@ -221,7 +234,7 @@ function PlatformShell() {
                 displayName={profile?.displayName ?? 'Student'}
                 size="xs"
               />
-              <span className="font-display font-extrabold text-[13px] text-[#161616] truncate hidden sm:inline">
+              <span className="font-display font-extrabold text-[13px] text-[#111111] truncate hidden sm:inline">
                 {profile?.displayName ?? 'Profile'}
               </span>
             </button>
@@ -230,13 +243,13 @@ function PlatformShell() {
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto w-full max-w-[820px] px-4 sm:px-6 pt-5 pb-24 flex-1 flex flex-col gap-5">
-        {/* Clean 3-tab primary navigation */}
+      <main className="relative z-10 mx-auto w-full max-w-[820px] px-4 sm:px-6 pt-5 pb-24 flex-1 flex flex-col gap-5">
+        {/* Clean 3-tab primary navigation — Yellow / Sky / Lime */}
         <nav aria-label="Primary sections" className="grid grid-cols-3 gap-2.5">
           {([
-            ['tests', 'Tests', FolderOpen, 'bg-[#FFDE38]'],
-            ['roadmap', 'Roadmap', BookOpen, 'bg-[#C3ACFF]'],
-            ['leaderboard', 'Ranks', Trophy, 'bg-[#93E8BC]'],
+            ['tests', 'Tests', FolderOpen, 'bg-[#FFD60A]'],
+            ['roadmap', 'Roadmap', BookOpen, 'bg-[#22C3E6]'],
+            ['leaderboard', 'Ranks', Trophy, 'bg-[#B8F229]'],
           ] as Array<[Tab, string, typeof FolderOpen, string]>).map(([key, label, Icon, activeBg]) => {
             const active = tab === key;
             return (
@@ -247,8 +260,8 @@ function PlatformShell() {
                   setTab(key);
                   if (key !== 'leaderboard') setLeaderboardTestFilter(undefined);
                 }}
-                className={`brutal-btn brutal-focus min-h-[50px] px-2 sm:px-4 font-display font-extrabold text-[14px] sm:text-[16px] text-[#161616] flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer whitespace-nowrap ${
-                  active ? activeBg : 'bg-white'
+                className={`brutal-btn brutal-focus min-h-[52px] px-2 sm:px-4 font-display font-extrabold text-[14px] sm:text-[16px] text-[#111111] flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer whitespace-nowrap ${
+                  active ? `${activeBg} -translate-y-[1px]` : 'bg-white'
                 }`}
               >
                 <Icon className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.8] shrink-0" />
@@ -261,7 +274,7 @@ function PlatformShell() {
         {(dataError || loadingReport) && (
           <div
             role={dataError ? 'alert' : 'status'}
-            className="brutal-card-sm bg-[#FF85B5] px-4 py-3 text-[14px] font-extrabold text-[#161616]"
+            className="brutal-card-sm bg-[#FF6B1A] px-4 py-3 text-[14px] font-extrabold text-[#111111]"
           >
             {loadingReport ? 'Loading your locked official report...' : dataError}
           </div>

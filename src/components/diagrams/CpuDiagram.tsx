@@ -29,9 +29,9 @@ export function CpuDiagram({
           cpu_block_diagram
         </span>
         <div className="flex items-center gap-1.5" aria-hidden="true">
-          <span className="w-3 h-3 bg-[#FF85B5] border-2 border-[#FFF8E8] rounded-[2px] block" />
-          <span className="w-3 h-3 bg-[#FFDE38] border-2 border-[#FFF8E8] rounded-[2px] block" />
-          <span className="w-3 h-3 bg-[#93E8BC] border-2 border-[#FFF8E8] rounded-[2px] block" />
+          <span className="w-3 h-3 bg-[#FF6B1A] border-2 border-[#FFF8E8] rounded-[2px] block" />
+          <span className="w-3 h-3 bg-[#FFD60A] border-2 border-[#FFF8E8] rounded-[2px] block" />
+          <span className="w-3 h-3 bg-[#B8F229] border-2 border-[#FFF8E8] rounded-[2px] block" />
         </div>
       </div>
 
@@ -39,7 +39,7 @@ export function CpuDiagram({
         {/* Row 1: Input -> CPU -> Output (stacks vertically on narrow screens) */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-3.5">
           {/* Input block */}
-          <div className="w-full sm:w-[118px] min-h-[58px] bg-[#93E8BC] border-[3px] border-[#161616] rounded-[12px] px-4 py-3 flex items-center justify-center font-display font-extrabold text-[16px] text-[#161616]">
+          <div className="w-full sm:w-[118px] min-h-[58px] bg-[#5EEAA0] border-[3px] border-[#111111] rounded-[12px] px-4 py-3 flex items-center justify-center font-display font-extrabold text-[16px] text-[#111111]">
             Input
           </div>
 
@@ -50,8 +50,8 @@ export function CpuDiagram({
           </div>
 
           {/* CPU center block */}
-          <div className="w-full sm:flex-1 max-w-[330px] bg-[#FFDE38] border-[4px] border-[#161616] rounded-[14px] overflow-hidden">
-            <div className="bg-[#161616] px-4 py-1.5 font-display font-extrabold text-[16px] text-[#FFDE38] text-left tracking-wide">
+          <div className="w-full sm:flex-1 max-w-[330px] bg-[#FFD60A] border-[4px] border-[#111111] rounded-[14px] overflow-hidden">
+            <div className="bg-[#111111] px-4 py-1.5 font-display font-extrabold text-[16px] text-[#FFD60A] text-left tracking-wide">
               CPU
             </div>
             <div className="p-3.5 flex flex-col gap-2.5">
@@ -105,7 +105,7 @@ export function CpuDiagram({
           </div>
 
           {/* Output block */}
-          <div className="w-full sm:w-[118px] min-h-[58px] bg-[#FF85B5] border-[3px] border-[#161616] rounded-[12px] px-4 py-3 flex items-center justify-center font-display font-extrabold text-[16px] text-[#161616]">
+          <div className="w-full sm:w-[118px] min-h-[58px] bg-[#FF6B1A] border-[3px] border-[#111111] rounded-[12px] px-4 py-3 flex items-center justify-center font-display font-extrabold text-[16px] text-[#111111]">
             Output
           </div>
         </div>
@@ -118,7 +118,7 @@ export function CpuDiagram({
 
         {/* Main memory block */}
         <div className="flex justify-center">
-          <div className="w-full sm:w-[220px] min-h-[58px] bg-[#C3ACFF] border-[3px] border-[#161616] rounded-[12px] px-4 py-3 flex items-center justify-center font-display font-extrabold text-[16px] text-[#161616]">
+          <div className="w-full sm:w-[220px] min-h-[58px] bg-[#22C3E6] border-[3px] border-[#111111] rounded-[12px] px-4 py-3 flex items-center justify-center font-display font-extrabold text-[16px] text-[#111111]">
             Main memory
           </div>
         </div>
@@ -127,7 +127,7 @@ export function CpuDiagram({
           <p
             id={`${inputId}-error`}
             role="alert"
-            className="mt-4 brutal-card-sm text-[15px] font-extrabold text-[#161616] bg-[#FF85B5] px-4 py-2.5 m-0"
+            className="mt-4 brutal-card-sm text-[15px] font-extrabold text-white bg-[#FF4238] px-4 py-2.5 m-0"
           >
             {error}
           </p>

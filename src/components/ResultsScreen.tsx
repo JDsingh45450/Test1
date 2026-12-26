@@ -7,6 +7,13 @@ import { generateQuizReportPdf, loadLocalPdfFonts } from '../utils/pdf';
 import { CpuDiagram } from './diagrams/CpuDiagram';
 import { PipelineDiagram } from './diagrams/PipelineDiagram';
 import { CodeFillDiagram } from './diagrams/CodeFillDiagram';
+import {
+  BrutalBackdropShapes,
+  BrutalCoolCat,
+  BrutalMugBuddy,
+  BrutalRobotMascot,
+  BrutalStickerBurst,
+} from './brutal/BrutalDecor';
 
 interface ResultsScreenProps {
   name: string;
@@ -24,13 +31,13 @@ interface ResultsScreenProps {
 function statusBadgeStyle(status: GradeStatus): string {
   switch (status) {
     case 'Correct':
-      return 'bg-[#93E8BC] text-[#161616]';
+      return 'bg-[#B8F229] text-[#111111]';
     case 'Partial':
-      return 'bg-[#FFDE38] text-[#161616]';
+      return 'bg-[#FFD60A] text-[#111111]';
     case 'Incorrect':
-      return 'bg-[#FF85B5] text-[#161616]';
+      return 'bg-[#FF6B1A] text-[#111111]';
     case 'Unanswered':
-      return 'bg-[#C3ACFF] text-[#161616]';
+      return 'bg-[#22C3E6] text-[#111111]';
   }
 }
 
@@ -94,12 +101,13 @@ export function ResultsScreen({
   };
 
   return (
-    <main className="brutal-canvas min-h-screen w-full px-4 sm:px-6 py-6 sm:py-10 overflow-x-hidden">
-      <div className="mx-auto w-full max-w-[720px] flex flex-col gap-6 text-left">
+    <main className="brutal-canvas min-h-screen w-full px-4 sm:px-6 py-6 sm:py-10 overflow-x-hidden relative">
+      <BrutalBackdropShapes />
+      <div className="relative z-10 mx-auto w-full max-w-[720px] flex flex-col gap-6 text-left">
         {storageWarning && (
           <div
             role="alert"
-            className="brutal-card-sm w-full bg-[#FF85B5] p-4 text-[15px] font-extrabold text-[#161616]"
+            className="brutal-card-sm w-full bg-[#FF4238] text-white p-4 text-[15px] font-extrabold"
           >
             {storageWarning}
           </div>
@@ -110,7 +118,7 @@ export function ResultsScreen({
             <button
               type="button"
               onClick={onBackToHub}
-              className="brutal-btn brutal-focus min-h-[48px] px-4 bg-white font-display font-extrabold text-[15px] text-[#161616] flex items-center gap-2 cursor-pointer"
+              className="brutal-btn brutal-focus min-h-[48px] px-4 bg-white font-display font-extrabold text-[15px] text-[#111111] flex items-center gap-2 cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4 stroke-[3]" aria-hidden="true" />
               <span>Back to Tests</span>
@@ -119,7 +127,7 @@ export function ResultsScreen({
               <button
                 type="button"
                 onClick={onPracticeAgain}
-                className="brutal-btn brutal-focus min-h-[48px] px-4 bg-[#93E8BC] font-display font-extrabold text-[15px] text-[#161616] flex items-center gap-2 cursor-pointer"
+                className="brutal-btn brutal-focus min-h-[48px] px-4 bg-[#B8F229] font-display font-extrabold text-[15px] text-[#111111] flex items-center gap-2 cursor-pointer"
               >
                 <RefreshCw className="w-4 h-4 stroke-[2.8]" aria-hidden="true" />
                 <span>Practice Again</span>
@@ -129,34 +137,49 @@ export function ResultsScreen({
         )}
 
         {/* Arcade victory poster summary card */}
-        <section className="brutal-card bg-[#FFDE38] overflow-hidden">
-          <div className="h-4 w-full brutal-stripes border-b-[4px] border-[#161616]" aria-hidden="true" />
+        <section className="brutal-pop-in brutal-card bg-[#FFD60A] overflow-visible relative">
+          <BrutalStickerBurst
+            bg="#FF6B1A"
+            textColor="#111111"
+            size={64}
+            className="hidden sm:flex absolute -top-5 -right-4 z-20"
+          >
+            DONE!
+          </BrutalStickerBurst>
+          <div className="h-4 w-full rounded-t-[10px] brutal-stripes-cobalt brutal-stripe-move border-b-[4px] border-[#111111]" aria-hidden="true" />
           <div className="p-5 sm:p-7 flex flex-col gap-5">
+            {/* Celebration Mascot Trio */}
+            <div className="flex items-center gap-2 -mb-2">
+              <BrutalRobotMascot size={50} className="brutal-float-a" />
+              <BrutalCoolCat size={48} className="brutal-float-b" />
+              <BrutalMugBuddy size={48} className="brutal-float-a" />
+            </div>
+
             <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
               <div className="flex flex-col gap-1.5 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="brutal-stamp bg-white px-2.5 py-0.5 font-display font-extrabold text-[13px] text-[#161616]">
+                  <span className="brutal-stamp bg-white px-2.5 py-0.5 font-mono font-extrabold text-[11px] uppercase text-[#111111]">
                     {modeLabel ?? 'Final report'}
                   </span>
                   {testTitle && (
-                    <span className="brutal-stamp bg-[#C3ACFF] px-2.5 py-0.5 font-display font-extrabold text-[13px] text-[#161616]">
+                    <span className="brutal-stamp bg-[#22C3E6] px-2.5 py-0.5 font-mono font-extrabold text-[11px] uppercase text-[#111111]">
                       {testTitle}
                     </span>
                   )}
                 </div>
-                <h1 className="font-display font-extrabold text-[30px] sm:text-[38px] leading-[1.08] tracking-tight text-[#161616] break-words m-0">
+                <h1 className="font-display font-extrabold text-[30px] sm:text-[38px] leading-[1.08] tracking-tight text-[#111111] break-words m-0">
                   {name}
                 </h1>
-                <p className="font-sans text-[15px] font-bold text-[#161616]/80 m-0">
+                <p className="font-sans text-[15px] font-bold text-[#111111]/80 m-0">
                   Submitted {formatSubmissionTimestamp(submittedAt)}
                 </p>
               </div>
 
-              <div className="bg-white border-[4px] border-[#161616] rounded-[14px] shadow-[5px_5px_0_0_#161616] px-5 py-3.5 flex sm:flex-col items-center justify-between gap-2 sm:gap-1 shrink-0 sm:rotate-2">
-                <span className="font-display font-extrabold text-[34px] leading-none text-[#161616] tabular-nums">
+              <div className="bg-white border-[4px] border-[#111111] rounded-[14px] shadow-[5px_5px_0_0_#2563EB] px-5 py-3.5 flex sm:flex-col items-center justify-between gap-2 sm:gap-1 shrink-0 sm:rotate-2">
+                <span className="font-display font-extrabold text-[34px] leading-none text-[#111111] tabular-nums">
                   {grading.totalScore} / {grading.maxScore}
                 </span>
-                <span className="bg-[#93E8BC] border-[3px] border-[#161616] rounded-[8px] px-2.5 py-0.5 font-display font-extrabold text-[17px] text-[#161616] tabular-nums">
+                <span className="bg-[#B8F229] border-[3px] border-[#111111] rounded-[8px] px-2.5 py-0.5 font-display font-extrabold text-[17px] text-[#111111] tabular-nums">
                   {grading.percentage.toFixed(1)}%
                 </span>
               </div>
@@ -175,7 +198,7 @@ export function ResultsScreen({
             {pdfError && (
               <p
                 role="alert"
-                className="brutal-card-sm text-[15px] font-extrabold text-[#161616] bg-[#FF85B5] px-4 py-2.5 m-0"
+                className="brutal-card-sm text-[15px] font-extrabold text-white bg-[#FF4238] px-4 py-2.5 m-0"
               >
                 {pdfError}
               </p>
@@ -186,10 +209,10 @@ export function ResultsScreen({
         {/* 4-column status count strip */}
         <section className="grid grid-cols-2 sm:grid-cols-4 gap-3" aria-label="Score summary counts">
           {([
-            ['Correct', '#93E8BC'],
-            ['Partial', '#FFDE38'],
-            ['Incorrect', '#FF85B5'],
-            ['Unanswered', '#C3ACFF'],
+            ['Correct', '#B8F229'],
+            ['Partial', '#FFD60A'],
+            ['Incorrect', '#FF6B1A'],
+            ['Unanswered', '#22C3E6'],
           ] as Array<[GradeStatus, string]>).map(([label, hex]) => (
             <div
               key={label}

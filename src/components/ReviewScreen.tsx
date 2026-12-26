@@ -2,6 +2,11 @@ import { useState } from 'react';
 import { ArrowLeft, Send } from 'lucide-react';
 import { Question, RawAnswersMap } from '../types/quiz';
 import { getQuestionCompletion } from '../utils/grading';
+import {
+  BrutalBackdropShapes,
+  BrutalRobotMascot,
+  BrutalStickerBurst,
+} from './brutal/BrutalDecor';
 
 interface ReviewScreenProps {
   name: string;
@@ -31,39 +36,46 @@ export function ReviewScreen({
   const invalidItems = completions.filter((c) => c.hasInvalidFormat);
 
   return (
-    <main className="brutal-canvas min-h-screen w-full px-4 sm:px-6 py-6 sm:py-10 overflow-x-hidden">
-      <div className="mx-auto w-full max-w-[720px] flex flex-col gap-6 text-left">
+    <main className="brutal-canvas min-h-screen w-full px-4 sm:px-6 py-6 sm:py-10 overflow-x-hidden relative">
+      <BrutalBackdropShapes />
+      <div className="relative z-10 mx-auto w-full max-w-[720px] flex flex-col gap-6 text-left">
         {/* Bold poster header */}
-        <header className="brutal-card bg-white overflow-hidden">
-          <div className="h-3.5 w-full brutal-stripes border-b-[4px] border-[#161616]" aria-hidden="true" />
+        <header className="brutal-pop-in brutal-card bg-white overflow-visible relative">
+          <BrutalStickerBurst bg="#B8F229" size={60} className="hidden sm:flex absolute -top-5 -right-3 z-20">
+            CHECK
+          </BrutalStickerBurst>
+          <div className="h-3.5 w-full rounded-t-[10px] brutal-stripes brutal-stripe-move border-b-[4px] border-[#111111]" aria-hidden="true" />
           <div className="p-5 sm:p-6 flex flex-col gap-4">
-            <div className="flex flex-col gap-1">
-              <p className="font-display font-bold text-[15px] text-[#161616]/80 m-0">
-                {name}
-              </p>
-              <h1 className="font-display font-extrabold text-[30px] sm:text-[34px] leading-[1.1] tracking-tight text-[#161616] m-0">
-                Review your answers
-              </h1>
+            <div className="flex items-center gap-3.5">
+              <BrutalRobotMascot size={58} className="brutal-float-a" />
+              <div className="flex flex-col gap-0.5 min-w-0">
+                <p className="font-mono font-extrabold text-[12px] tracking-wider uppercase text-[#2563EB] m-0 truncate">
+                  {name}
+                </p>
+                <h1 className="font-display font-extrabold text-[28px] sm:text-[34px] leading-[1.08] tracking-tight text-[#111111] m-0">
+                  Review your answers
+                </h1>
+              </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-              <div className="bg-[#C3ACFF] border-[3px] border-[#161616] rounded-[12px] px-4 py-3 flex flex-col">
-                <span className="font-display font-extrabold text-[26px] leading-none text-[#161616] tabular-nums">
+              <div className="bg-[#22C3E6] border-[3px] border-[#111111] rounded-[12px] shadow-[3px_3px_0_0_#111111] px-4 py-3 flex flex-col">
+                <span className="font-display font-extrabold text-[26px] leading-none text-[#111111] tabular-nums">
                   {answeredParts}/{totalParts}
                 </span>
-                <span className="font-sans font-bold text-[13px] text-[#161616] mt-1">
+                <span className="font-sans font-bold text-[13px] text-[#111111] mt-1">
                   Answered parts
                 </span>
               </div>
               <div
-                className={`border-[3px] border-[#161616] rounded-[12px] px-4 py-3 flex flex-col ${
-                  unansweredParts === 0 ? 'bg-[#93E8BC]' : 'bg-[#FFDE38]'
+                className={`border-[3px] border-[#111111] rounded-[12px] shadow-[3px_3px_0_0_#111111] px-4 py-3 flex flex-col ${
+                  unansweredParts === 0 ? 'bg-[#B8F229]' : 'bg-[#FFD60A]'
                 }`}
               >
-                <span className="font-display font-extrabold text-[26px] leading-none text-[#161616] tabular-nums">
+                <span className="font-display font-extrabold text-[26px] leading-none text-[#111111] tabular-nums">
                   {unansweredParts}
                 </span>
-                <span className="font-sans font-bold text-[13px] text-[#161616] mt-1">
+                <span className="font-sans font-bold text-[13px] text-[#111111] mt-1">
                   Unanswered {unansweredParts === 1 ? 'part' : 'parts'}
                 </span>
               </div>
@@ -74,7 +86,7 @@ export function ReviewScreen({
         {storageError && (
           <div
             role="alert"
-            className="brutal-card-sm w-full bg-[#FF85B5] p-4 text-[15px] font-extrabold text-[#161616]"
+            className="brutal-card-sm w-full bg-[#FF4238] p-4 text-[15px] font-extrabold text-white"
           >
             {storageError}
           </div>
@@ -83,12 +95,12 @@ export function ReviewScreen({
         {invalidItems.length > 0 && (
           <div
             role="alert"
-            className="brutal-card-sm w-full bg-[#FF85B5] p-4 flex flex-col gap-2"
+            className="brutal-card-sm w-full bg-[#FF4238] p-4 flex flex-col gap-2"
           >
-            <p className="font-display font-extrabold text-[16px] text-[#161616] m-0">
+            <p className="font-display font-extrabold text-[16px] text-white m-0">
               Check input format before submitting:
             </p>
-            <ul className="m-0 pl-5 text-[15px] font-bold text-[#161616] flex flex-col gap-1">
+            <ul className="m-0 pl-5 text-[15px] font-bold text-white flex flex-col gap-1">
               {invalidItems.map((item) => (
                 <li key={item.questionId}>
                   <button
@@ -119,11 +131,11 @@ export function ReviewScreen({
                     : 'Blank';
 
               const bgClass = item.hasInvalidFormat
-                ? 'bg-[#FF85B5]'
+                ? 'bg-[#FF4238] text-white'
                 : isDone
-                  ? 'bg-[#C3ACFF]'
+                  ? 'bg-[#B8F229]'
                   : isPartial
-                    ? 'bg-[#FFDE38]'
+                    ? 'bg-[#FFD60A]'
                     : 'bg-white';
 
               return (
@@ -151,9 +163,9 @@ export function ReviewScreen({
             role="dialog"
             aria-modal="false"
             aria-labelledby="submit-confirm-title"
-            className="brutal-card bg-[#FFDE38] overflow-hidden"
+            className="brutal-card bg-[#FFD60A] overflow-hidden"
           >
-            <div className="h-3.5 w-full brutal-stripes-pink border-b-[4px] border-[#161616]" aria-hidden="true" />
+            <div className="h-3.5 w-full brutal-stripes-orange brutal-stripe-move border-b-[4px] border-[#111111]" aria-hidden="true" />
             <div className="p-5 sm:p-6 flex flex-col gap-4">
               <h2
                 id="submit-confirm-title"
@@ -177,7 +189,7 @@ export function ReviewScreen({
                 <button
                   type="button"
                   onClick={onConfirmSubmit}
-                  className="brutal-btn brutal-focus min-h-[54px] px-8 bg-[#161616] text-[#FFDE38] font-display font-extrabold text-[19px] flex items-center gap-2 cursor-pointer"
+                  className="brutal-btn brutal-focus min-h-[54px] px-8 bg-[#111111] text-[#FFD60A] font-display font-extrabold text-[19px] flex items-center gap-2 cursor-pointer"
                 >
                   <span>Submit</span>
                   <Send className="w-5 h-5 stroke-[2.5]" aria-hidden="true" />
@@ -190,7 +202,7 @@ export function ReviewScreen({
             <button
               type="button"
               onClick={onBackToLast}
-              className="brutal-btn brutal-focus min-h-[54px] px-6 bg-white text-[#161616] font-display font-extrabold text-[18px] flex items-center gap-2 cursor-pointer"
+              className="brutal-btn brutal-focus min-h-[54px] px-6 bg-white text-[#111111] font-display font-extrabold text-[18px] flex items-center gap-2 cursor-pointer"
             >
               <ArrowLeft className="w-5 h-5 stroke-[3]" aria-hidden="true" />
               <span>Back</span>
@@ -198,7 +210,7 @@ export function ReviewScreen({
             <button
               type="button"
               onClick={() => setShowConfirm(true)}
-              className="brutal-btn brutal-focus min-h-[54px] px-8 bg-[#FFDE38] text-[#161616] font-display font-extrabold text-[19px] flex items-center gap-2 cursor-pointer"
+              className="brutal-btn brutal-focus min-h-[54px] px-8 bg-[#FFD60A] text-[#111111] font-display font-extrabold text-[19px] flex items-center gap-2 cursor-pointer"
             >
               <span>Submit</span>
               <Send className="w-5 h-5 stroke-[2.5]" aria-hidden="true" />

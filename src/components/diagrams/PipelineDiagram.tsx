@@ -44,11 +44,11 @@ function BlankBox({
 }) {
   const inputId = `${idPrefix}-${id}`;
   return (
-    <div className="w-full bg-[#FFDE38] border-[3px] border-[#161616] rounded-[12px] overflow-hidden">
+    <div className="w-full bg-[#FFD60A] border-[3px] border-[#161616] rounded-[12px] overflow-hidden">
       <div className="bg-[#161616] px-3 py-1 flex items-center justify-between">
         <label
           htmlFor={readOnly ? undefined : inputId}
-          className="font-display font-extrabold text-[13px] text-[#FFDE38]"
+          className="font-display font-extrabold text-[13px] text-[#FFD60A]"
         >
           Blank ({label})
         </label>
@@ -146,16 +146,16 @@ export function PipelineDiagram({
           build_pipeline_diagram
         </span>
         <div className="flex items-center gap-1.5" aria-hidden="true">
-          <span className="w-3 h-3 bg-[#FF85B5] border-2 border-[#FFF8E8] rounded-[2px] block" />
-          <span className="w-3 h-3 bg-[#FFDE38] border-2 border-[#FFF8E8] rounded-[2px] block" />
-          <span className="w-3 h-3 bg-[#93E8BC] border-2 border-[#FFF8E8] rounded-[2px] block" />
+          <span className="w-3 h-3 bg-[#FF6B1A] border-2 border-[#FFF8E8] rounded-[2px] block" />
+          <span className="w-3 h-3 bg-[#FFD60A] border-2 border-[#FFF8E8] rounded-[2px] block" />
+          <span className="w-3 h-3 bg-[#B8F229] border-2 border-[#FFF8E8] rounded-[2px] block" />
         </div>
       </div>
 
       <div className="p-3.5 sm:p-5 flex flex-col gap-1">
         {/* 1. Source Program */}
         <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_32px_minmax(0,0.95fr)] items-center">
-          <StaticNode label="Source Program" bg="bg-[#93E8BC]" />
+          <StaticNode label="Source Program" bg="bg-[#5EEAA0]" />
           <div className="hidden md:block" />
           <div className="hidden md:block" />
         </div>
@@ -236,7 +236,7 @@ export function PipelineDiagram({
               onChange={onChange}
               readOnly={readOnly}
               idPrefix={idPrefix}
-              accentClass="bg-[#FF85B5]"
+              accentClass="bg-[#FF6B1A]"
             />
           </div>
         </div>
@@ -273,7 +273,7 @@ export function PipelineDiagram({
               onChange={onChange}
               readOnly={readOnly}
               idPrefix={idPrefix}
-              accentClass="bg-[#C3ACFF]"
+              accentClass="bg-[#22C3E6]"
             />
           </div>
         </div>

@@ -98,9 +98,9 @@ export function CodeFillDiagram({
           annotated_main.c
         </span>
         <div className="flex items-center gap-1.5" aria-hidden="true">
-          <span className="w-3 h-3 bg-[#FF85B5] border-2 border-[#FFF8E8] rounded-[2px] block" />
-          <span className="w-3 h-3 bg-[#FFDE38] border-2 border-[#FFF8E8] rounded-[2px] block" />
-          <span className="w-3 h-3 bg-[#93E8BC] border-2 border-[#FFF8E8] rounded-[2px] block" />
+          <span className="w-3 h-3 bg-[#FF6B1A] border-2 border-[#FFF8E8] rounded-[2px] block" />
+          <span className="w-3 h-3 bg-[#FFD60A] border-2 border-[#FFF8E8] rounded-[2px] block" />
+          <span className="w-3 h-3 bg-[#B8F229] border-2 border-[#FFF8E8] rounded-[2px] block" />
         </div>
       </div>
 
@@ -108,7 +108,7 @@ export function CodeFillDiagram({
       <div className="hidden md:flex flex-col p-4 sm:p-5 gap-1">
         {codeLines.map((line, idx) => {
           const ann = byLine.get(idx);
-          const accentClass = ann?.id === 'i' ? 'bg-[#FFDE38]' : 'bg-[#FF85B5]';
+          const accentClass = ann?.id === 'i' ? 'bg-[#FFD60A]' : 'bg-[#22C3E6]';
           return (
             <div
               key={idx}
@@ -157,7 +157,7 @@ export function CodeFillDiagram({
           <div className="flex flex-col min-w-max">
             {codeLines.map((line, idx) => {
               const ann = byLine.get(idx);
-              const hl = ann?.id === 'i' ? 'bg-[#FFDE38]' : 'bg-[#FF85B5]';
+              const hl = ann?.id === 'i' ? 'bg-[#FFD60A]' : 'bg-[#22C3E6]';
               return (
                 <div
                   key={idx}
@@ -194,7 +194,7 @@ export function CodeFillDiagram({
                   onChange={onChange}
                   readOnly={readOnly}
                   idPrefix={`${idPrefix}-m`}
-                  accentClass={ann.id === 'i' ? 'bg-[#FFDE38]' : 'bg-[#FF85B5]'}
+                  accentClass={ann.id === 'i' ? 'bg-[#FFD60A]' : 'bg-[#22C3E6]'}
                 />
               </div>
             </div>
