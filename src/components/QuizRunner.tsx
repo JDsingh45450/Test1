@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { ArrowLeft, Lock, RefreshCw } from 'lucide-react';
 import { TestDefinition } from '../data/tests/types';
 import { TestAttempt } from '../types/platform';
@@ -83,6 +83,13 @@ export function QuizRunner({
       // Ignore quota errors
     }
   }, [mode, view, rawAnswers, test.id, uid]);
+
+  // Always reset viewport to the top when moving between questions, subparts, or views
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, [questionIndex, subpartIndex, view]);
 
   const handleChangeAnswer = (questionId: string, value: RawAnswerValue) => {
     setRawAnswers((prev) => ({ ...prev, [questionId]: value }));
