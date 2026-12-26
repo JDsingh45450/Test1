@@ -1,0 +1,6 @@
+{
+  "name": "C Quiz",
+  "description": "A mobile-first C programming quiz with 19 questions, instant local grading after submission, and downloadable PDF results.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
