@@ -41,8 +41,8 @@ export function RoadmapScreen({
   onToggleLecture,
   onRefresh,
 }: RoadmapScreenProps) {
-  const [openSubjects, setOpenSubjects] = useState<Record<string, boolean>>({});
-  const [openChapters, setOpenChapters] = useState<Record<string, boolean>>({});
+  const [expandedSubjectId, setExpandedSubjectId] = useState<string | null>(null);
+  const [expandedChapterId, setExpandedChapterId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -97,7 +97,8 @@ export function RoadmapScreen({
     void runAction(`add-ch-${subjectId}`, async () => {
       await createRoadmapChapter(uid, subjectId, title, count);
       setChapterDrafts((prev) => ({ ...prev, [subjectId]: '' }));
-      setOpenSubjects((prev) => ({ ...prev, [subjectId]: true }));
+      setExpandedSubjectId(subjectId);
+      setExpandedChapterId(null);
     });
   };
 
@@ -109,7 +110,8 @@ export function RoadmapScreen({
     void runAction(`add-lec-${chapterId}`, async () => {
       await createRoadmapLecture(uid, subjectId, chapterId, title, count);
       setLectureDrafts((prev) => ({ ...prev, [chapterId]: '' }));
-      setOpenChapters((prev) => ({ ...prev, [chapterId]: true }));
+      setExpandedSubjectId(subjectId);
+      setExpandedChapterId(chapterId);
     });
   };
 
@@ -268,7 +270,7 @@ export function RoadmapScreen({
       {/* Subject → Chapter → Lecture Accordions */}
       <div className="flex flex-col gap-4">
         {subjects.map((subject) => {
-          const isSubOpen = openSubjects[subject.id] ?? true;
+          const isSubOpen = expandedSubjectId === subject.id;
           const subChapters = chapters.filter((c) => c.subjectId === subject.id);
           const subLectures = lectures.filter((l) => l.subjectId === subject.id);
           const subDone = subLectures.filter((l) => completedSet.has(l.id)).length;
@@ -276,12 +278,18 @@ export function RoadmapScreen({
 
           return (
             <article key={subject.id} className="brutal-card bg-white overflow-hidden">
-              <div className="bg-[#FFDE38] border-b-[4px] border-[#161616] px-4 py-3.5 flex items-center justify-between gap-2">
+              <div
+                className={`bg-[#FFDE38] px-4 py-3.5 flex items-center justify-between gap-2 ${
+                  isSubOpen ? 'border-b-[4px] border-[#161616]' : ''
+                }`}
+              >
                 <button
                   type="button"
-                  onClick={() =>
-                    setOpenSubjects((prev) => ({ ...prev, [subject.id]: !isSubOpen }))
-                  }
+                  aria-expanded={isSubOpen}
+                  onClick={() => {
+                    setExpandedSubjectId(isSubOpen ? null : subject.id);
+                    setExpandedChapterId(null);
+                  }}
                   className="flex items-center gap-2 min-w-0 flex-1 text-left cursor-pointer bg-transparent border-0 p-0"
                 >
                   {isSubOpen ? (
@@ -353,7 +361,7 @@ export function RoadmapScreen({
                   )}
 
                   {subChapters.map((chapter) => {
-                    const isChOpen = openChapters[chapter.id] ?? true;
+                    const isChOpen = expandedChapterId === chapter.id;
                     const chLectures = lectures.filter((l) => l.chapterId === chapter.id);
                     const chDone = chLectures.filter((l) => completedSet.has(l.id)).length;
 
@@ -362,15 +370,15 @@ export function RoadmapScreen({
                         key={chapter.id}
                         className="bg-white border-[3px] border-[#161616] rounded-[12px] overflow-hidden"
                       >
-                        <div className="bg-[#C3ACFF] border-b-[3px] border-[#161616] px-3.5 py-2.5 flex items-center justify-between gap-2">
+                        <div
+                          className={`bg-[#C3ACFF] px-3.5 py-2.5 flex items-center justify-between gap-2 ${
+                            isChOpen ? 'border-b-[3px] border-[#161616]' : ''
+                          }`}
+                        >
                           <button
                             type="button"
-                            onClick={() =>
-                              setOpenChapters((prev) => ({
-                                ...prev,
-                                [chapter.id]: !isChOpen,
-                              }))
-                            }
+                            aria-expanded={isChOpen}
+                            onClick={() => setExpandedChapterId(isChOpen ? null : chapter.id)}
                             className="flex items-center gap-2 min-w-0 flex-1 text-left cursor-pointer bg-transparent border-0 p-0"
                           >
                             {isChOpen ? (
