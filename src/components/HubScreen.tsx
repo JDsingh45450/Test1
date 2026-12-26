@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, FolderOpen, Lock, Play, RefreshCw, Trophy, FileText } from 'lucide-react';
+import { ArrowLeft, FileText, FolderOpen, Lock, Play, PlayCircle, RefreshCw, Trophy } from 'lucide-react';
 import { FolderAccent, TEST_FOLDERS, TestDefinition, getTestsByFolder } from '../data/tests';
 import { TestScore } from '../types/platform';
 import { formatMarksLabel } from '../utils/grading';
@@ -116,37 +116,49 @@ export function HubScreen({
                   <span>Folders</span>
                 </button>
               )}
-              <div className="brutal-stamp bg-[#FFDE38] px-3.5 py-1.5 flex items-center gap-2 min-w-0">
+              <div className={`brutal-stamp ${accentBg(activeFolder.accent)} px-3.5 py-1.5 flex items-center gap-2 min-w-0`}>
                 <FolderOpen className="w-5 h-5 stroke-[2.8] text-[#161616] shrink-0" />
                 <h1 className="font-display font-extrabold text-[22px] text-[#161616] m-0 truncate">
                   {activeFolder.name}
                 </h1>
               </div>
             </div>
-
-            {TEST_FOLDERS.length === 1 && (
-              <span className="font-display font-extrabold text-[13px] text-[#161616]/70">
-                1 folder active
-              </span>
-            )}
           </div>
 
           <div className="flex flex-col gap-4">
             {folderTests.map((test) => {
               const officialScore = myScoresByTest.get(test.id);
               const isLocked = Boolean(officialScore);
+              const isY2K = test.theme === 'y2k';
               return (
                 <article key={test.id} className="brutal-card bg-white overflow-hidden">
                   <div
                     className={`px-5 py-3.5 border-b-[4px] border-[#161616] flex flex-wrap items-center justify-between gap-2 ${
-                      isLocked ? 'bg-[#93E8BC]' : accentBg(test.accent)
+                      isLocked && !isY2K ? 'bg-[#93E8BC]' : !isY2K ? accentBg(test.accent) : ''
                     }`}
+                    style={
+                      isY2K
+                        ? {
+                            background:
+                              'linear-gradient(90deg, #00E5FF 0%, #7B2FFF 38%, #FF2EA6 72%, #FFF000 100%)',
+                          }
+                        : undefined
+                    }
                   >
-                    <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="flex items-center gap-2.5 min-w-0 flex-wrap">
                       <span className="bg-[#161616] text-[#FFF8E8] px-2 py-0.5 rounded-[6px] font-display font-extrabold text-[11px] uppercase tracking-wider shrink-0">
                         {test.kind === 'dpp' ? 'DPP' : 'TEST'}
                       </span>
-                      <h2 className="font-display font-extrabold text-[22px] sm:text-[24px] text-[#161616] m-0 truncate">
+                      {isY2K && (
+                        <span className="bg-white border-[2px] border-[#161616] text-[#140B33] px-2 py-0.5 rounded-full font-mono font-bold text-[10px] tracking-wider shrink-0">
+                          Y2K ULTRA
+                        </span>
+                      )}
+                      <h2
+                        className={`font-display font-extrabold text-[21px] sm:text-[23px] m-0 break-words ${
+                          isY2K ? 'text-white drop-shadow-[0_2px_0_rgba(20,11,51,0.65)]' : 'text-[#161616]'
+                        }`}
+                      >
                         {test.title}
                       </h2>
                     </div>
@@ -214,6 +226,17 @@ export function HubScreen({
                             <RefreshCw className="w-4.5 h-4.5 stroke-[2.8]" />
                             <span>Practice Again</span>
                           </button>
+                          {test.solutionVideoUrl && (
+                            <a
+                              href={test.solutionVideoUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="brutal-btn brutal-focus min-h-[52px] px-5 bg-[#FF85B5] font-display font-extrabold text-[16px] text-[#161616] flex items-center gap-2 no-underline"
+                            >
+                              <PlayCircle className="w-4.5 h-4.5 stroke-[2.8]" />
+                              <span>Solution Video</span>
+                            </a>
+                          )}
                         </>
                       )}
 

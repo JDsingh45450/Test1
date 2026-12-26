@@ -32,6 +32,7 @@ export interface PdfReportInput {
   fonts: PdfFontsBytes;
   testTitle?: string;
   modeLabel?: string;
+  hideExplanations?: boolean;
 }
 
 function cleanTextForPdf(text: string): string {
@@ -520,8 +521,10 @@ export async function generateQuizReportPdf(input: PdfReportInput): Promise<Uint
         const corAnsLines = wrapParagraph(`Correct: ${sub.correctDisplay}`, boldFont, 9.2, CONTENT_WIDTH - 18);
         drawTextLines(corAnsLines, MARGIN_X + 10, boldFont, 9.2, 12.5, COLOR_INK);
 
-        const expLines = wrapParagraph(`Note: ${sub.explanation}`, regularFont, 8.8, CONTENT_WIDTH - 18);
-        drawTextLines(expLines, MARGIN_X + 10, regularFont, 8.8, 12, COLOR_MUTED);
+        if (!input.hideExplanations && sub.explanation.trim()) {
+          const expLines = wrapParagraph(`Note: ${sub.explanation}`, regularFont, 8.8, CONTENT_WIDTH - 18);
+          drawTextLines(expLines, MARGIN_X + 10, regularFont, 8.8, 12, COLOR_MUTED);
+        }
         y -= 5;
       }
     } else {
@@ -559,8 +562,10 @@ export async function generateQuizReportPdf(input: PdfReportInput): Promise<Uint
         );
       }
 
-      const expLines = wrapParagraph(`Explanation: ${result.explanation}`, regularFont, 9, CONTENT_WIDTH);
-      drawTextLines(expLines, MARGIN_X, regularFont, 9, 12.5, COLOR_MUTED);
+      if (!input.hideExplanations && result.explanation.trim()) {
+        const expLines = wrapParagraph(`Explanation: ${result.explanation}`, regularFont, 9, CONTENT_WIDTH);
+        drawTextLines(expLines, MARGIN_X, regularFont, 9, 12.5, COLOR_MUTED);
+      }
     }
 
     y -= 16;
@@ -578,7 +583,7 @@ export async function generateQuizReportPdf(input: PdfReportInput): Promise<Uint
       font: regularFont,
       color: COLOR_MUTED,
     });
-    const footerLeft = sanitizeForFont(`C Quiz · ${input.name}`, regularFont);
+    const footerLeft = sanitizeForFont(`${input.testTitle ?? 'C Quiz'} · ${input.name}`, regularFont);
     const truncatedLeft = wrapParagraph(footerLeft, regularFont, 9, A4_WIDTH - MARGIN_X * 2 - 90)[0];
     p.drawText(truncatedLeft, {
       x: MARGIN_X,

@@ -8,6 +8,9 @@ import { submitOfficialAttempt } from '../services/firestoreData';
 import { QuestionScreen } from './QuestionScreen';
 import { ReviewScreen } from './ReviewScreen';
 import { ResultsScreen } from './ResultsScreen';
+import { Y2KQuizScreen } from './y2k/Y2KQuizScreen';
+import { Y2KReviewScreen } from './y2k/Y2KReviewScreen';
+import { Y2KResultsScreen } from './y2k/Y2KResultsScreen';
 
 export type QuizMode = 'official' | 'practice' | 'view_official';
 
@@ -36,6 +39,7 @@ export function QuizRunner({
   onOfficialSubmitted,
   onStartPractice,
 }: QuizRunnerProps) {
+  const isY2K = test.theme === 'y2k';
   const [questionIndex, setQuestionIndex] = useState(0);
   const [subpartIndex, setSubpartIndex] = useState(0);
   const [slideDirection, setSlideDirection] = useState<'next' | 'prev'>('next');
@@ -71,7 +75,6 @@ export function QuizRunner({
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | undefined>(undefined);
 
-  // Sync draft answers locally for official mode so phone refreshes never wipe answers
   useEffect(() => {
     if (mode !== 'official' || view === 'results') return;
     try {
@@ -128,7 +131,6 @@ export function QuizRunner({
       return;
     }
 
-    // Official Attempt #1 — atomic Firestore batch write (immutable forever)
     setSubmitting(true);
     try {
       const saved = await submitOfficialAttempt({
@@ -159,18 +161,35 @@ export function QuizRunner({
   };
 
   if (view === 'results' && grading) {
+    const displayName =
+      mode === 'view_official' && existingAttempt ? existingAttempt.learnerName : learnerName;
+    const modeLabel =
+      mode === 'practice' ? 'Practice Run (Unranked)' : 'Official Attempt #1';
+
+    if (isY2K) {
+      return (
+        <Y2KResultsScreen
+          name={displayName}
+          submittedAt={submittedAt}
+          grading={grading}
+          testTitle={test.title}
+          modeLabel={modeLabel}
+          solutionVideoUrl={test.solutionVideoUrl}
+          solutionVideoLabel={test.solutionVideoLabel}
+          onBackToHub={onExit}
+          onPracticeAgain={onStartPractice}
+        />
+      );
+    }
+
     return (
       <ResultsScreen
-        name={mode === 'view_official' && existingAttempt ? existingAttempt.learnerName : learnerName}
+        name={displayName}
         submittedAt={submittedAt}
         grading={grading}
         rawAnswers={rawAnswers}
         testTitle={test.title}
-        modeLabel={
-          mode === 'practice'
-            ? 'Practice Run (Unranked)'
-            : 'Official Attempt #1'
-        }
+        modeLabel={modeLabel}
         questions={test.questions}
         onBackToHub={onExit}
         onPracticeAgain={onStartPractice}
@@ -180,26 +199,54 @@ export function QuizRunner({
 
   return (
     <div className="min-h-screen w-full flex flex-col">
-      {/* Compact sticky mode banner */}
+      {/* Mode top bar themed to match the test */}
       <div
-        className={`w-full border-b-[4px] border-[#161616] px-4 py-2 flex items-center justify-between gap-2 ${
-          mode === 'practice' ? 'bg-[#C3ACFF]' : 'bg-[#FFDE38]'
-        }`}
+        className={
+          isY2K
+            ? 'w-full border-b-[2px] border-white/60 px-4 py-2.5 flex items-center justify-between gap-2'
+            : `w-full border-b-[4px] border-[#161616] px-4 py-2 flex items-center justify-between gap-2 ${
+                mode === 'practice' ? 'bg-[#C3ACFF]' : 'bg-[#FFDE38]'
+              }`
+        }
+        style={
+          isY2K
+            ? {
+                background:
+                  mode === 'practice'
+                    ? 'linear-gradient(90deg, #1E0B4B 0%, #7B2FFF 55%, #00E5FF 100%)'
+                    : 'linear-gradient(90deg, #130833 0%, #FF2EA6 48%, #7B2FFF 100%)',
+              }
+            : undefined
+        }
       >
         <button
           type="button"
           onClick={onExit}
-          className="h-9 px-3 rounded-[9px] border-[2.5px] border-[#161616] bg-white font-display font-extrabold text-[13px] text-[#161616] flex items-center gap-1.5 cursor-pointer shrink-0"
+          className={
+            isY2K
+              ? 'y2k-gel-btn h-9 px-3.5 bg-white font-display font-extrabold text-[13px] text-[#140B33] flex items-center gap-1.5 cursor-pointer shrink-0'
+              : 'h-9 px-3 rounded-[9px] border-[2.5px] border-[#161616] bg-white font-display font-extrabold text-[13px] text-[#161616] flex items-center gap-1.5 cursor-pointer shrink-0'
+          }
         >
           <ArrowLeft className="w-4 h-4 stroke-[3]" />
           <span>Tests</span>
         </button>
 
         <div className="flex items-center gap-2 min-w-0">
-          <span className="font-display font-extrabold text-[13px] sm:text-[14px] text-[#161616] truncate">
+          <span
+            className={`font-display font-extrabold text-[13px] sm:text-[14px] truncate ${
+              isY2K ? 'text-white' : 'text-[#161616]'
+            }`}
+          >
             {test.title}
           </span>
-          <span className="bg-[#161616] text-white px-2 py-0.5 rounded-[6px] font-display font-extrabold text-[11px] flex items-center gap-1 shrink-0">
+          <span
+            className={`px-2 py-0.5 font-display font-extrabold text-[11px] flex items-center gap-1 shrink-0 ${
+              isY2K
+                ? 'y2k-sticker bg-[#FFF000] text-[#140B33]'
+                : 'rounded-[6px] bg-[#161616] text-white'
+            }`}
+          >
             {mode === 'practice' ? (
               <>
                 <RefreshCw className="w-3 h-3 stroke-[3]" />
@@ -215,7 +262,41 @@ export function QuizRunner({
         </div>
       </div>
 
-      {view === 'review' ? (
+      {isY2K ? (
+        view === 'review' ? (
+          <Y2KReviewScreen
+            name={learnerName}
+            testTitle={test.title}
+            questions={test.questions}
+            rawAnswers={rawAnswers}
+            storageError={submitError}
+            onJumpToQuestion={(idx) => {
+              setQuestionIndex(idx);
+              setSubpartIndex(0);
+              setView('quiz');
+            }}
+            onBackToLast={() => {
+              setQuestionIndex(test.questions.length - 1);
+              setSubpartIndex(0);
+              setView('quiz');
+            }}
+            onConfirmSubmit={() => void handleConfirmSubmit()}
+          />
+        ) : (
+          <Y2KQuizScreen
+            testTitle={test.title}
+            question={test.questions[questionIndex]}
+            questionIndex={questionIndex}
+            totalQuestions={test.questions.length}
+            slideDirection={slideDirection}
+            rawAnswer={rawAnswers[test.questions[questionIndex].id]}
+            storageError={submitError}
+            onChangeAnswer={handleChangeAnswer}
+            onBack={handleBack}
+            onNext={handleNext}
+          />
+        )
+      ) : view === 'review' ? (
         <ReviewScreen
           name={learnerName}
           questions={test.questions}

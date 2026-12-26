@@ -1,11 +1,11 @@
 import { BASIC_C_TEST } from './folder-2/basic-c-test';
+import { DPP_1_DATA_TYPES_AND_OPERATOR } from './c-programming/dpp-1-data-types-and-operator';
 import { TestDefinition, TestFolder } from './types';
 
-export type { FolderAccent, TestDefinition, TestFolder, TestKind } from './types';
+export type { FolderAccent, TestDefinition, TestFolder, TestKind, TestTheme } from './types';
 
 /**
- * Add new folders here as you send test PDFs/PPTs in chat
- * (for example: 'c-programming' -> name: 'c programming').
+ * Add new folders here as you send test PDFs/PPTs in chat.
  */
 export const TEST_FOLDERS: TestFolder[] = [
   {
@@ -13,6 +13,12 @@ export const TEST_FOLDERS: TestFolder[] = [
     name: 'folder 2',
     description: 'Baseline C test & early GATE 2028 drills.',
     accent: 'yellow',
+  },
+  {
+    id: 'c-programming',
+    name: 'C Programming',
+    description: 'Topic-wise DPPs and C Programming tests.',
+    accent: 'pink',
   },
 ];
 
@@ -23,6 +29,7 @@ export const TEST_FOLDERS: TestFolder[] = [
  */
 export const TESTS: TestDefinition[] = [
   BASIC_C_TEST,
+  DPP_1_DATA_TYPES_AND_OPERATOR,
 ];
 
 export function getFolderById(folderId: string): TestFolder | undefined {

@@ -4,6 +4,8 @@ export type TestKind = 'test' | 'dpp';
 
 export type FolderAccent = 'yellow' | 'lilac' | 'pink' | 'mint';
 
+export type TestTheme = 'brutal' | 'y2k';
+
 export interface TestFolder {
   id: string;
   name: string;
@@ -20,4 +22,8 @@ export interface TestDefinition {
   maxScore: number;
   questions: Question[];
   accent: FolderAccent;
+  theme?: TestTheme;
+  hideExplanations?: boolean;
+  solutionVideoUrl?: string;
+  solutionVideoLabel?: string;
 }
