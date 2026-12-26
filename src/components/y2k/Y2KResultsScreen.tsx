@@ -1,9 +1,22 @@
 import { useState } from 'react';
-import { ArrowLeft, Download, PlayCircle, RefreshCw } from 'lucide-react';
+import { ArrowLeft, Download, PlayCircle, RefreshCw, Search } from 'lucide-react';
 import { GradeStatus, GradedQuestionResult, GradingSummary } from '../../types/quiz';
 import { formatMarksLabel, formatSubmissionTimestamp } from '../../utils/grading';
 import { generateQuizReportPdf, loadLocalPdfFonts } from '../../utils/pdf';
-import { Y2KBackdropAccents, Y2KMiniCD, Y2KSparkle, getY2KTheme } from './Y2KDecor';
+import {
+  Y2KBackdropAccents,
+  Y2KCloud,
+  Y2KCyberBunny,
+  Y2KFolderGlyph,
+  Y2KHeartMeter,
+  Y2KMediaTransport,
+  Y2KSegmentedBar,
+  Y2KSmileyMascot,
+  Y2KSparkle,
+  Y2KSpeechTag,
+  Y2KWindowControls,
+  getY2KTheme,
+} from './Y2KDecor';
 
 interface Y2KResultsScreenProps {
   name: string;
@@ -18,16 +31,16 @@ interface Y2KResultsScreenProps {
   onPracticeAgain?: () => void;
 }
 
-function statusGrad(status: GradeStatus): string {
+function statusColors(status: GradeStatus): { bar: string; tint: string; text: string } {
   switch (status) {
     case 'Correct':
-      return 'linear-gradient(90deg, #00FFA6 0%, #A8FF00 100%)';
+      return { bar: '#6EF2DF', tint: '#E2FFF9', text: '#2E1065' };
     case 'Partial':
-      return 'linear-gradient(90deg, #FFF000 0%, #FF7A00 100%)';
+      return { bar: '#FFEA75', tint: '#FFFBEB', text: '#2E1065' };
     case 'Incorrect':
-      return 'linear-gradient(90deg, #FF2EA6 0%, #FF4D6D 100%)';
+      return { bar: '#FF99D6', tint: '#FFE8F6', text: '#2E1065' };
     case 'Unanswered':
-      return 'linear-gradient(90deg, #C3ACFF 0%, #00E5FF 100%)';
+      return { bar: '#D9B8FF', tint: '#F9F0FF', text: '#2E1065' };
   }
 }
 
@@ -48,6 +61,17 @@ export function Y2KResultsScreen({
 
   const countByStatus = (status: GradeStatus) =>
     grading.results.filter((r) => r.status === status).length;
+
+  const filledHearts = Math.max(
+    1,
+    Math.min(3, Math.round((grading.percentage / 100) * 3))
+  );
+  const mascotVariant =
+    grading.percentage >= 75
+      ? 'starry'
+      : grading.percentage >= 40
+        ? 'happy'
+        : 'tongue';
 
   const handleDownloadPdf = async () => {
     if (downloading) return;
@@ -85,22 +109,35 @@ export function Y2KResultsScreen({
   };
 
   return (
-    <main className="y2k-stage w-full px-4 sm:px-6 py-6 sm:py-9 overflow-x-hidden flex-1">
-      <Y2KBackdropAccents />
+    <main className="y2k-stage w-full px-3 sm:px-6 py-4 sm:py-8 overflow-x-hidden flex-1">
+      <Y2KBackdropAccents cloudTint="#FFFFFF" />
 
-      <div className="relative z-10 mx-auto w-full max-w-[740px] flex flex-col gap-5 text-left">
+      <div className="relative z-10 mx-auto w-full max-w-[740px] flex flex-col gap-4 sm:gap-5 text-left">
         {storageWarning && (
-          <div className="rounded-[14px] border-[2px] border-white bg-[#FF2EA6] text-white px-4 py-3 font-display font-extrabold text-[14px]">
+          <div className="y2k-os-window bg-[#FF99D6] text-[#2E1065] px-4 py-3 font-display font-extrabold text-[14px]">
             {storageWarning}
           </div>
         )}
 
+        {/* Retro Address Bar */}
+        <div className="y2k-os-window-sm px-2.5 py-2 flex items-center gap-2 bg-white">
+          <span className="w-7 h-7 rounded-[6px] border-[2.5px] border-[#5B21B6] bg-[#FF99D6] flex items-center justify-center shrink-0">
+            <Search className="w-3.5 h-3.5 stroke-[3] text-[#2E1065]" />
+          </span>
+          <div className="flex-1 min-w-0 bg-[#F9F0FF] border-[2px] border-[#5B21B6] rounded-[6px] px-2.5 py-1">
+            <span className="font-mono font-bold text-[11px] sm:text-[12px] text-[#4A1D96] truncate block">
+              C:\GATE2028\DPP_01\score_report.exe
+            </span>
+          </div>
+          <Y2KSparkle size={20} fill="#FFEA75" />
+        </div>
+
         {onBackToHub && (
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
             <button
               type="button"
               onClick={onBackToHub}
-              className="y2k-gel-btn min-h-[48px] px-4 bg-white font-display font-extrabold text-[15px] text-[#140B33] flex items-center gap-2 cursor-pointer"
+              className="y2k-vec-btn min-h-[46px] px-4 bg-white font-display font-extrabold text-[15px] text-[#2E1065] flex items-center gap-2 cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4 stroke-[3]" />
               <span>Back to Tests</span>
@@ -109,8 +146,7 @@ export function Y2KResultsScreen({
               <button
                 type="button"
                 onClick={onPracticeAgain}
-                className="y2k-gel-btn min-h-[48px] px-4 font-display font-extrabold text-[15px] text-[#140B33] flex items-center gap-2 cursor-pointer"
-                style={{ background: 'linear-gradient(90deg, #00E5FF 0%, #00FFA6 100%)' }}
+                className="y2k-vec-btn min-h-[46px] px-4 bg-[#6EF2DF] font-display font-extrabold text-[15px] text-[#2E1065] flex items-center gap-2 cursor-pointer"
               >
                 <RefreshCw className="w-4 h-4 stroke-[3]" />
                 <span>Practice Again</span>
@@ -119,171 +155,231 @@ export function Y2KResultsScreen({
           </div>
         )}
 
-        {/* Holographic Victory Score Card */}
-        <section className="y2k-holo-frame y2k-prism-move">
-          <div className="y2k-window">
-            <div
-              className="y2k-chrome-bar px-4 py-2.5 flex items-center justify-between"
-              style={{ background: 'linear-gradient(90deg, #FF2EA6 0%, #7B2FFF 38%, #00E5FF 72%, #A8FF00 100%)' }}
-            >
-              <div className="flex items-center gap-1.5 z-10">
-                <span className="y2k-orb bg-[#FFF000]" />
-                <span className="y2k-orb bg-[#00FFA6]" />
-                <span className="y2k-orb bg-[#FF85E4]" />
-              </div>
-              <span className="font-mono font-bold text-[11px] tracking-widest text-white z-10">
-                SCORE // REPORT
+        {/* Crisp Flat Vector Score Report Popup Window */}
+        <section className="y2k-os-window">
+          <div className="y2k-os-bar bg-[#FF99D6] px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <Y2KFolderGlyph size={16} color="#6EF2DF" />
+              <span className="font-mono font-extrabold text-[12px] tracking-[0.12em] text-[#2E1065] uppercase truncate">
+                score_report.exe
               </span>
-              <Y2KSparkle color="#FFF000" size={16} />
             </div>
-
-            <div className="p-5 sm:p-6 flex flex-col gap-5">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div className="flex items-center gap-3.5 min-w-0">
-                  <Y2KMiniCD size={52} />
-                  <div className="min-w-0 flex flex-col gap-1">
-                    <div className="flex flex-wrap gap-1.5">
-                      <span className="y2k-sticker bg-[#FFF000] px-2.5 py-0.5 font-mono font-bold text-[10px] text-[#140B33]">
-                        {modeLabel.toUpperCase()}
-                      </span>
-                      <span className="y2k-sticker bg-[#FF85E4] px-2.5 py-0.5 font-mono font-bold text-[10px] text-[#140B33] truncate max-w-[220px]">
-                        {testTitle}
-                      </span>
-                    </div>
-                    <h1 className="font-display font-extrabold text-[28px] sm:text-[34px] leading-tight text-[#140B33] m-0 truncate">
-                      {name}
-                    </h1>
-                    <p className="font-mono font-bold text-[12px] text-[#261152]/75 m-0">
-                      {formatSubmissionTimestamp(submittedAt)}
-                    </p>
-                  </div>
-                </div>
-
-                <div
-                  className="rounded-[18px] border-[3px] border-white shadow-[0_6px_0_rgba(20,11,51,0.45)] px-5 py-3 text-center shrink-0 sm:rotate-2"
-                  style={{ background: 'linear-gradient(135deg, #00E5FF 0%, #7B2FFF 55%, #FF2EA6 100%)' }}
-                >
-                  <div className="font-display font-extrabold text-[34px] leading-none text-white tabular-nums">
-                    {grading.totalScore}/{grading.maxScore}
-                  </div>
-                  <div className="mt-1 inline-block rounded-full bg-[#FFF000] px-2.5 py-0.5 font-mono font-bold text-[13px] text-[#140B33] tabular-nums">
-                    {grading.percentage.toFixed(1)}%
-                  </div>
-                </div>
-              </div>
-
-              {/* Action buttons: Solution Video + Download PDF */}
-              <div className="flex flex-col sm:flex-row gap-3">
-                {solutionVideoUrl && (
-                  <a
-                    href={solutionVideoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="y2k-gel-btn flex-1 min-h-[56px] px-5 font-display font-extrabold text-[17px] text-white flex items-center justify-center gap-2 no-underline"
-                    style={{ background: 'linear-gradient(90deg, #FF2EA6 0%, #FF7A00 55%, #7B2FFF 100%)' }}
-                  >
-                    <PlayCircle className="w-5 h-5 stroke-[2.8] shrink-0" />
-                    <span>{solutionVideoLabel}</span>
-                  </a>
-                )}
-
-                <button
-                  type="button"
-                  onClick={handleDownloadPdf}
-                  disabled={downloading}
-                  className="y2k-gel-btn flex-1 min-h-[56px] px-5 font-display font-extrabold text-[17px] text-[#140B33] flex items-center justify-center gap-2 cursor-pointer"
-                  style={{ background: 'linear-gradient(90deg, #00FFA6 0%, #00E5FF 100%)' }}
-                >
-                  <Download className="w-5 h-5 stroke-[2.8] shrink-0" />
-                  <span>{downloading ? 'Preparing PDF...' : 'Download PDF'}</span>
-                </button>
-              </div>
-
-              {pdfError && (
-                <p className="m-0 rounded-[12px] bg-[#FF2EA6] text-white px-4 py-2 font-display font-extrabold text-[14px]">
-                  {pdfError}
-                </p>
-              )}
-            </div>
+            <Y2KWindowControls />
           </div>
+          <div className="y2k-checker h-2.5 border-b-[2.5px] border-[#5B21B6]" aria-hidden="true" />
+
+          <div className="p-4 sm:p-6 flex flex-col gap-5 bg-white">
+            {/* Hero Header with Mascots + Clouds + Speech Sticker */}
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div className="flex items-start sm:items-center gap-3.5 min-w-0 flex-1">
+                <div className="relative shrink-0">
+                  <Y2KSmileyMascot variant={mascotVariant} size={60} />
+                  <Y2KSparkle
+                    size={18}
+                    fill="#FFEA75"
+                    className="absolute -top-2 -right-2"
+                  />
+                </div>
+                <div className="min-w-0 flex-1 flex flex-col items-start gap-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5 w-full">
+                    <Y2KSpeechTag bg="#FFEA75" textColor="#2E1065" tail="left">
+                      {modeLabel}
+                    </Y2KSpeechTag>
+                    <Y2KSpeechTag bg="#D9B8FF" textColor="#2E1065" tail="none">
+                      {testTitle}
+                    </Y2KSpeechTag>
+                  </div>
+                  <h1 className="font-display font-extrabold text-[24px] sm:text-[31px] leading-tight text-[#2E1065] m-0 break-words w-full">
+                    {name}
+                  </h1>
+                  <p className="font-mono font-bold text-[11px] sm:text-[12px] text-[#5B21B6] m-0">
+                    {formatSubmissionTimestamp(submittedAt)}
+                  </p>
+                </div>
+              </div>
+
+              {/* Flat Vector Big Score Sticker (desktop side-right) */}
+              <div className="hidden sm:block relative shrink-0 self-center">
+                <div className="absolute -top-5 -right-5 opacity-90 pointer-events-none">
+                  <Y2KCloud fill="#E2FFF9" size={64} />
+                </div>
+                <div className="y2k-os-window-sm overflow-hidden bg-[#7CE8FF] rotate-2 relative z-10 min-w-[126px]">
+                  <div className="bg-[#5B21B6] text-white text-center font-mono font-extrabold text-[9px] tracking-[0.2em] py-0.5 uppercase">
+                    SCORE
+                  </div>
+                  <div className="px-4 py-2.5 text-center bg-[#7CE8FF]">
+                    <div className="font-display font-extrabold text-[34px] leading-none text-[#2E1065] tabular-nums">
+                      {grading.totalScore}/{grading.maxScore}
+                    </div>
+                    <div className="mt-1 inline-block rounded-[6px] border-[2px] border-[#5B21B6] bg-[#FFEA75] px-2 py-0.5 font-mono font-extrabold text-[12px] text-[#2E1065] tabular-nums">
+                      {grading.percentage.toFixed(1)}%
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Mobile Score Card + Heart Meter + Cyber Bunny balanced row */}
+            <div className="sm:hidden flex items-center justify-between gap-3">
+              <div className="y2k-os-window-sm overflow-hidden bg-[#7CE8FF] flex-1">
+                <div className="bg-[#5B21B6] text-white text-center font-mono font-extrabold text-[9px] tracking-[0.2em] py-0.5 uppercase">
+                  SCORE
+                </div>
+                <div className="px-3 py-2 flex items-center justify-center gap-2.5 bg-[#7CE8FF]">
+                  <span className="font-display font-extrabold text-[32px] leading-none text-[#2E1065] tabular-nums">
+                    {grading.totalScore}/{grading.maxScore}
+                  </span>
+                  <span className="rounded-[6px] border-[2px] border-[#5B21B6] bg-[#FFEA75] px-2 py-0.5 font-mono font-extrabold text-[12px] text-[#2E1065] tabular-nums">
+                    {grading.percentage.toFixed(1)}%
+                  </span>
+                </div>
+              </div>
+              <Y2KCyberBunny size={60} className="shrink-0" />
+            </div>
+
+            {/* Heart Meter + Segmented Score Progress Bar */}
+            <div className="flex flex-col sm:flex-row sm:items-end gap-3">
+              <div className="flex items-center justify-between sm:justify-start gap-2.5 shrink-0">
+                <Y2KHeartMeter
+                  filled={filledHearts}
+                  total={3}
+                  folderColor="#FF99D6"
+                  tabColor="#6EF2DF"
+                  label="COMPLETE"
+                />
+                <Y2KCloud fill="#E2FFF9" size={64} className="sm:hidden" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <Y2KSegmentedBar
+                  label="SCORE BLOCKS"
+                  current={Math.round(grading.totalScore)}
+                  total={Math.round(grading.maxScore)}
+                  barColor="#D9B8FF"
+                  segmentColors={['#6EF2DF', '#7CE8FF', '#FFEA75']}
+                />
+              </div>
+            </div>
+
+            {/* Action Buttons: Solution Video + Download PDF */}
+            <div className="flex flex-col sm:flex-row gap-3">
+              {solutionVideoUrl && (
+                <a
+                  href={solutionVideoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="y2k-vec-btn flex-1 min-h-[54px] px-4 bg-[#FF52B8] font-display font-extrabold text-[16px] sm:text-[17px] text-white flex items-center justify-center gap-2 no-underline"
+                >
+                  <PlayCircle className="w-5 h-5 stroke-[2.8] shrink-0" />
+                  <span>{solutionVideoLabel}</span>
+                </a>
+              )}
+
+              <button
+                type="button"
+                onClick={handleDownloadPdf}
+                disabled={downloading}
+                className="y2k-vec-btn flex-1 min-h-[54px] px-4 bg-[#6EF2DF] font-display font-extrabold text-[16px] sm:text-[17px] text-[#2E1065] flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Download className="w-5 h-5 stroke-[2.8] shrink-0" />
+                <span>{downloading ? 'Preparing PDF...' : 'Download PDF'}</span>
+              </button>
+            </div>
+
+            {pdfError && (
+              <p className="m-0 y2k-sticker bg-[#FF99D6] text-[#2E1065] px-4 py-2 font-display font-extrabold text-[14px]">
+                {pdfError}
+              </p>
+            )}
+          </div>
+
+          <Y2KMediaTransport
+            progressPercent={Math.max(8, Math.round(grading.percentage))}
+            barColor="#D9B8FF"
+            accentColor="#6EF2DF"
+            rightLabel="LOCKED"
+          />
         </section>
 
-        {/* Status Counts Strip */}
+        {/* Flat Pastel Status Counts Strip */}
         <section className="grid grid-cols-2 sm:grid-cols-4 gap-3" aria-label="Score counts">
-          {([
-            ['Correct', 'linear-gradient(135deg, #A8FF00, #00FFA6)', '#140B33'],
-            ['Partial', 'linear-gradient(135deg, #FFF000, #FF7A00)', '#140B33'],
-            ['Incorrect', 'linear-gradient(135deg, #FF2EA6, #FF4D6D)', '#FFFFFF'],
-            ['Unanswered', 'linear-gradient(135deg, #7B2FFF, #00E5FF)', '#FFFFFF'],
-          ] as Array<[GradeStatus, string, string]>).map(([label, grad, textColor]) => (
-            <div
-              key={label}
-              className="rounded-[16px] border-[2.5px] border-white shadow-[0_4px_0_rgba(11,6,34,0.5)] px-3.5 py-3 flex flex-col"
-              style={{ background: grad, color: textColor }}
-            >
-              <span className="font-display font-extrabold text-[28px] leading-none tabular-nums">
-                {countByStatus(label)}
-              </span>
-              <span className="font-mono font-bold text-[11px] uppercase tracking-wider mt-1">
-                {label}
-              </span>
-            </div>
-          ))}
+          {(['Correct', 'Partial', 'Incorrect', 'Unanswered'] as GradeStatus[]).map((label) => {
+            const c = statusColors(label);
+            return (
+              <div key={label} className="y2k-os-window-sm overflow-hidden">
+                <div
+                  className="border-b-[2.5px] border-[#5B21B6] px-3 py-1 font-mono font-extrabold text-[10px] uppercase tracking-wider text-[#2E1065]"
+                  style={{ backgroundColor: c.bar }}
+                >
+                  {label}
+                </div>
+                <div className="px-3.5 py-2.5 flex items-center justify-between" style={{ backgroundColor: c.tint }}>
+                  <span className="font-display font-extrabold text-[28px] leading-none text-[#2E1065] tabular-nums">
+                    {countByStatus(label)}
+                  </span>
+                  <Y2KSparkle size={16} fill={c.bar} />
+                </div>
+              </div>
+            );
+          })}
         </section>
 
         {/* Question Breakdown — ONLY user answer + correct answer (no explanations!) */}
         <section className="flex flex-col gap-4 pb-8" aria-label="Question breakdown">
           {grading.results.map((result: GradedQuestionResult, idx) => {
             const theme = getY2KTheme(idx);
+            const c = statusColors(result.status);
             return (
-              <article key={result.questionId} className="y2k-holo-frame">
-                <div className="y2k-window flex flex-col">
-                  <div
-                    className="y2k-chrome-bar px-4 py-2.5 flex items-center justify-between gap-2"
-                    style={{ background: statusGrad(result.status) }}
-                  >
-                    <span
-                      className="font-mono font-bold text-[13px] z-10"
-                      style={{ color: result.status === 'Incorrect' ? '#FFFFFF' : '#140B33' }}
-                    >
-                      Q{String(result.number).padStart(2, '0')} · {result.status.toUpperCase()}
+              <article key={result.questionId} className="y2k-os-window">
+                <div
+                  className="y2k-os-bar px-3.5 py-2 flex items-center justify-between gap-2"
+                  style={{ backgroundColor: c.bar }}
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Y2KFolderGlyph size={15} color="#FFFFFF" />
+                    <span className="font-mono font-extrabold text-[12px] text-[#2E1065] uppercase tracking-wider truncate">
+                      Q{String(result.number).padStart(2, '0')} · {result.status}
                     </span>
-                    <span className="y2k-sticker bg-white px-2.5 py-0.5 font-mono font-bold text-[11px] text-[#140B33] z-10 tabular-nums">
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="y2k-sticker bg-white px-2.5 py-0.5 font-mono font-extrabold text-[11px] text-[#2E1065] tabular-nums">
                       {result.earned}/{formatMarksLabel(result.max)}
                     </span>
                   </div>
+                </div>
 
-                  <div className="p-4 sm:p-5 flex flex-col gap-3.5">
-                    <h2 className="font-display font-extrabold text-[18px] sm:text-[20px] leading-[1.25] text-[#140B33] whitespace-pre-line m-0">
-                      {result.prompt}
-                    </h2>
+                <div className="p-4 sm:p-5 flex flex-col gap-3.5 bg-white">
+                  <h2 className="font-display font-extrabold text-[18px] sm:text-[20px] leading-[1.25] text-[#2E1065] whitespace-pre-line m-0">
+                    {result.prompt}
+                  </h2>
 
-                    {result.code && (
-                      <div className="y2k-terminal" style={{ borderColor: theme.terminalBorder }}>
-                        <pre className="brutal-code-inner w-full p-3.5 m-0 text-[#E9FFF9] whitespace-pre overflow-x-auto bg-transparent">
-                          <code>{result.code}</code>
-                        </pre>
-                      </div>
-                    )}
+                  {result.code && (
+                    <div
+                      className="y2k-terminal"
+                      style={{ boxShadow: `4px 4px 0 0 ${theme.terminalShadow}` }}
+                    >
+                      <pre className="brutal-code-inner w-full p-3.5 m-0 text-[#E2FFF9] whitespace-pre overflow-x-auto bg-transparent">
+                        <code>{result.code}</code>
+                      </pre>
+                    </div>
+                  )}
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      <div className="rounded-[12px] border-[2px] border-[#7B2FFF]/35 bg-[#F4EEFF] px-3.5 py-2.5">
-                        <span className="font-mono font-bold text-[10px] uppercase tracking-wider text-[#7B2FFF] block">
-                          Your answer
-                        </span>
-                        <span className="font-mono font-bold text-[15px] text-[#140B33] break-words">
-                          {result.submittedDisplay}
-                        </span>
-                      </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div className="rounded-[10px] border-[2.5px] border-[#5B21B6] bg-[#F9F0FF] px-3.5 py-2.5 shadow-[2.5px_2.5px_0_0_#D9B8FF]">
+                      <span className="font-mono font-extrabold text-[10px] uppercase tracking-wider text-[#5B21B6] block">
+                        Your answer
+                      </span>
+                      <span className="font-mono font-extrabold text-[15px] text-[#2E1065] break-words">
+                        {result.submittedDisplay}
+                      </span>
+                    </div>
 
-                      <div className="rounded-[12px] border-[2px] border-[#00A870]/45 bg-[#E6FFF5] px-3.5 py-2.5">
-                        <span className="font-mono font-bold text-[10px] uppercase tracking-wider text-[#00734B] block">
-                          Correct answer
-                        </span>
-                        <span className="font-mono font-bold text-[15px] text-[#140B33] break-words">
-                          {result.correctDisplay}
-                        </span>
-                      </div>
+                    <div className="rounded-[10px] border-[2.5px] border-[#5B21B6] bg-[#E2FFF9] px-3.5 py-2.5 shadow-[2.5px_2.5px_0_0_#6EF2DF]">
+                      <span className="font-mono font-extrabold text-[10px] uppercase tracking-wider text-[#4A1D96] block">
+                        Correct answer
+                      </span>
+                      <span className="font-mono font-extrabold text-[15px] text-[#2E1065] break-words">
+                        {result.correctDisplay}
+                      </span>
                     </div>
                   </div>
                 </div>

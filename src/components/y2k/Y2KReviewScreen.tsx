@@ -1,8 +1,20 @@
 import { useState } from 'react';
-import { ArrowLeft, Send } from 'lucide-react';
+import { ArrowLeft, Search, Send } from 'lucide-react';
 import { Question, RawAnswersMap } from '../../types/quiz';
 import { getQuestionCompletion } from '../../utils/grading';
-import { Y2KBackdropAccents, Y2KMiniCD, Y2KSparkle, getY2KTheme } from './Y2KDecor';
+import {
+  Y2KBackdropAccents,
+  Y2KClockBox,
+  Y2KCyberBunny,
+  Y2KEnvelopeIcon,
+  Y2KFileIcon,
+  Y2KFolderGlyph,
+  Y2KHeartMeter,
+  Y2KSparkle,
+  Y2KSpeechTag,
+  Y2KWindowControls,
+  getY2KTheme,
+} from './Y2KDecor';
 
 interface Y2KReviewScreenProps {
   name: string;
@@ -34,149 +46,210 @@ export function Y2KReviewScreen({
   const invalidItems = completions.filter((c) => c.hasInvalidFormat);
 
   return (
-    <main className="y2k-stage w-full px-4 sm:px-6 py-6 sm:py-9 overflow-x-hidden flex-1">
-      <Y2KBackdropAccents />
+    <main className="y2k-stage w-full px-3 sm:px-6 py-4 sm:py-8 overflow-x-hidden flex-1">
+      <Y2KBackdropAccents cloudTint="#E2FFF9" />
 
-      <div className="relative z-10 mx-auto w-full max-w-[740px] flex flex-col gap-5 text-left">
-        <header className="y2k-holo-frame y2k-prism-move">
-          <div className="y2k-window">
-            <div
-              className="y2k-chrome-bar px-4 py-2.5 flex items-center justify-between"
-              style={{ background: 'linear-gradient(90deg, #00E5FF 0%, #7B2FFF 50%, #FF2EA6 100%)' }}
-            >
-              <div className="flex items-center gap-1.5 z-10">
-                <span className="y2k-orb bg-[#FF4D6D]" />
-                <span className="y2k-orb bg-[#FFF000]" />
-                <span className="y2k-orb bg-[#00FFA6]" />
-              </div>
-              <span className="font-mono font-bold text-[11px] tracking-widest text-white z-10">
-                TRACKLIST // REVIEW
+      <div className="relative z-10 mx-auto w-full max-w-[740px] flex flex-col gap-4 sm:gap-5 text-left">
+        {/* Retro Address Bar */}
+        <div className="y2k-os-window-sm px-2.5 py-2 flex items-center gap-2 bg-white">
+          <span className="w-7 h-7 rounded-[6px] border-[2.5px] border-[#5B21B6] bg-[#7CE8FF] flex items-center justify-center shrink-0">
+            <Search className="w-3.5 h-3.5 stroke-[3] text-[#2E1065]" />
+          </span>
+          <div className="flex-1 min-w-0 bg-[#F9F0FF] border-[2px] border-[#5B21B6] rounded-[6px] px-2.5 py-1">
+            <span className="font-mono font-bold text-[11px] sm:text-[12px] text-[#4A1D96] truncate block">
+              C:\GATE2028\DPP_01\tracklist_review.exe
+            </span>
+          </div>
+          <Y2KSparkle size={20} fill="#FF99D6" />
+        </div>
+
+        {/* Review Summary Popup Window */}
+        <header className="y2k-os-window">
+          <div className="y2k-os-bar bg-[#D9B8FF] px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Y2KFolderGlyph size={16} color="#FFEA75" />
+              <span className="font-mono font-extrabold text-[12px] tracking-[0.12em] text-[#2E1065] uppercase">
+                review_folder.exe
               </span>
-              <Y2KSparkle color="#FFF000" size={16} />
             </div>
+            <Y2KWindowControls />
+          </div>
+          <div className="y2k-checker h-2 border-b-[2.5px] border-[#5B21B6]" aria-hidden="true" />
 
-            <div className="p-5 flex flex-col gap-4">
-              <div className="flex items-center gap-3">
-                <Y2KMiniCD size={42} />
+          <div className="p-4 sm:p-5 flex flex-col gap-4 bg-white">
+            <div className="flex items-center justify-between gap-3 flex-wrap">
+              <div className="flex items-center gap-3 min-w-0">
+                <Y2KEnvelopeIcon size={48} tint="#FF99D6" />
                 <div className="min-w-0">
-                  <p className="font-mono font-bold text-[11px] tracking-wider text-[#7B2FFF] m-0 truncate">
-                    {testTitle} · {name}
-                  </p>
-                  <h1 className="font-display font-extrabold text-[26px] sm:text-[30px] leading-tight text-[#140B33] m-0">
-                    Ready to lock in?
+                  <Y2KSpeechTag bg="#6EF2DF" textColor="#2E1065" tail="none" className="mb-1">
+                    {testTitle}
+                  </Y2KSpeechTag>
+                  <h1 className="font-display font-extrabold text-[24px] sm:text-[28px] leading-tight text-[#2E1065] m-0">
+                    Ready to lock in, {name}?
                   </h1>
                 </div>
               </div>
+              <div className="hidden sm:flex items-center gap-2 shrink-0">
+                <Y2KFileIcon size={38} />
+                <Y2KClockBox size={50} faceColor="#E2FFF9" />
+              </div>
+            </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div
-                  className="rounded-[14px] border-[2.5px] border-white shadow-[0_4px_0_rgba(20,11,51,0.3)] px-4 py-3 text-white"
-                  style={{ background: 'linear-gradient(135deg, #0066FF 0%, #7B2FFF 100%)' }}
-                >
-                  <span className="font-display font-extrabold text-[28px] leading-none tabular-nums block">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="y2k-os-window-sm overflow-hidden flex flex-col">
+                <div className="bg-[#6EF2DF] border-b-[2.5px] border-[#5B21B6] px-3 py-1 font-mono font-extrabold text-[10px] tracking-wider text-[#2E1065] uppercase">
+                  ANSWERED
+                </div>
+                <div className="flex-1 px-3.5 py-3 flex items-center justify-between bg-[#E2FFF9]">
+                  <span className="font-display font-extrabold text-[28px] leading-none text-[#2E1065] tabular-nums">
                     {answeredParts}/{totalParts}
                   </span>
-                  <span className="font-mono font-bold text-[11px] tracking-wider uppercase">
-                    Answered
-                  </span>
-                </div>
-                <div
-                  className="rounded-[14px] border-[2.5px] border-white shadow-[0_4px_0_rgba(20,11,51,0.3)] px-4 py-3 text-[#140B33]"
-                  style={{
-                    background:
-                      unansweredParts === 0
-                        ? 'linear-gradient(135deg, #A8FF00 0%, #00FFA6 100%)'
-                        : 'linear-gradient(135deg, #FFF000 0%, #FF7A00 100%)',
-                  }}
-                >
-                  <span className="font-display font-extrabold text-[28px] leading-none tabular-nums block">
-                    {unansweredParts}
-                  </span>
-                  <span className="font-mono font-bold text-[11px] tracking-wider uppercase">
-                    Blank
-                  </span>
+                  <Y2KSparkle size={20} fill="#FFFFFF" />
                 </div>
               </div>
+
+              <div className="y2k-os-window-sm overflow-hidden flex flex-col">
+                <div
+                  className="border-b-[2.5px] border-[#5B21B6] px-3 py-1 font-mono font-extrabold text-[10px] tracking-wider text-[#2E1065] uppercase"
+                  style={{ backgroundColor: unansweredParts === 0 ? '#FFEA75' : '#FF99D6' }}
+                >
+                  BLANK
+                </div>
+                <div
+                  className="flex-1 px-3.5 py-3 flex items-center justify-between"
+                  style={{ backgroundColor: unansweredParts === 0 ? '#FFFBEB' : '#FFE8F6' }}
+                >
+                  <span className="font-display font-extrabold text-[28px] leading-none text-[#2E1065] tabular-nums">
+                    {unansweredParts}
+                  </span>
+                  <Y2KSparkle
+                    size={20}
+                    fill={unansweredParts === 0 ? '#FFEA75' : '#FF99D6'}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-2 pt-0.5">
+              <Y2KHeartMeter
+                filled={unansweredParts === 0 ? 3 : Math.max(1, 3 - Math.ceil(unansweredParts / 3))}
+                total={3}
+                folderColor="#D9B8FF"
+                tabColor="#6EF2DF"
+                label="PROGRESS"
+              />
+              <Y2KCyberBunny size={46} />
             </div>
           </div>
         </header>
 
         {storageError && (
-          <div className="rounded-[14px] border-[2px] border-white bg-[#FF2EA6] text-white px-4 py-3 font-display font-extrabold text-[14px]">
+          <div className="y2k-os-window bg-[#FF99D6] text-[#2E1065] px-4 py-3 font-display font-extrabold text-[14px]">
             {storageError}
           </div>
         )}
 
         {invalidItems.length > 0 && (
-          <div className="rounded-[14px] border-[2px] border-white bg-[#FF2EA6] text-white px-4 py-3">
-            <p className="font-display font-extrabold text-[15px] m-0">
-              Fix input format before submitting:
-            </p>
-            <ul className="m-0 mt-1 pl-5 text-[14px] font-bold">
-              {invalidItems.map((item) => (
-                <li key={item.questionId}>
-                  <button
-                    type="button"
-                    onClick={() => onJumpToQuestion(item.number - 1)}
-                    className="underline cursor-pointer"
-                  >
-                    Q{item.number}: {item.invalidMessage}
-                  </button>
-                </li>
-              ))}
-            </ul>
+          <div className="y2k-os-window overflow-hidden">
+            <div className="y2k-os-bar bg-[#FF52B8] px-3.5 py-2 flex items-center justify-between">
+              <span className="font-mono font-extrabold text-[11px] tracking-wider text-white uppercase">
+                FORMAT_CHECK.EXE
+              </span>
+              <Y2KWindowControls showAll={false} />
+            </div>
+            <div className="bg-[#FFE8F6] px-4 py-3">
+              <p className="font-display font-extrabold text-[15px] text-[#2E1065] m-0">
+                Fix input format before submitting:
+              </p>
+              <ul className="m-0 mt-1.5 pl-5 text-[14px] font-bold text-[#4A1D96]">
+                {invalidItems.map((item) => (
+                  <li key={item.questionId}>
+                    <button
+                      type="button"
+                      onClick={() => onJumpToQuestion(item.number - 1)}
+                      className="underline cursor-pointer"
+                    >
+                      Q{item.number}: {item.invalidMessage}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         )}
 
-        <section className="grid grid-cols-4 gap-3" aria-label="Question status grid">
-          {completions.map((item, idx) => {
-            const theme = getY2KTheme(idx);
-            const isDone = item.answeredParts === item.totalParts && !item.hasInvalidFormat;
-            return (
-              <button
-                key={item.questionId}
-                type="button"
-                onClick={() => onJumpToQuestion(idx)}
-                className="rounded-[16px] border-[2.5px] border-white shadow-[0_5px_0_rgba(11,6,34,0.6)] p-2.5 flex flex-col items-center gap-1 cursor-pointer transition-transform hover:-translate-y-0.5"
-                style={{
-                  background: item.hasInvalidFormat
-                    ? '#FF2EA6'
-                    : isDone
-                      ? theme.barGradient
-                      : 'linear-gradient(180deg, #FFFFFF 0%, #E9EFFC 100%)',
-                  color: item.hasInvalidFormat || (isDone && theme.accentText === '#FFFFFF') ? '#FFFFFF' : '#140B33',
-                }}
-              >
-                <span className="font-display font-extrabold text-[22px] leading-none tabular-nums">
-                  {String(item.number).padStart(2, '0')}
-                </span>
-                <span className="font-mono font-bold text-[10px] uppercase tracking-wider">
-                  {item.hasInvalidFormat ? 'FIX' : isDone ? 'DONE' : 'OPEN'}
-                </span>
-              </button>
-            );
-          })}
+        {/* Folder Grid for Q01..Q08 */}
+        <section className="y2k-os-window">
+          <div className="y2k-os-bar bg-[#7CE8FF] px-3.5 py-2 flex items-center justify-between">
+            <span className="font-mono font-extrabold text-[11px] tracking-[0.12em] text-[#2E1065] uppercase">
+              MY_FILES ({questions.length})
+            </span>
+            <Y2KWindowControls />
+          </div>
+          <div className="p-3.5 sm:p-5 grid grid-cols-4 gap-2.5 sm:gap-3.5 bg-white" aria-label="Question status grid">
+            {completions.map((item, idx) => {
+              const theme = getY2KTheme(idx);
+              const isDone = item.answeredParts === item.totalParts && !item.hasInvalidFormat;
+              const tileBg = item.hasInvalidFormat
+                ? '#FF52B8'
+                : isDone
+                  ? theme.barColor
+                  : '#F9F0FF';
+              const textColor =
+                item.hasInvalidFormat || (isDone && theme.barTextColor === '#FFFFFF')
+                  ? '#FFFFFF'
+                  : '#2E1065';
+              return (
+                <button
+                  key={item.questionId}
+                  type="button"
+                  onClick={() => onJumpToQuestion(idx)}
+                  className="y2k-vec-btn py-2.5 px-1.5 flex flex-col items-center gap-1 cursor-pointer"
+                  style={{ backgroundColor: tileBg, color: textColor }}
+                >
+                  <Y2KFolderGlyph
+                    size={24}
+                    color={item.hasInvalidFormat ? '#FFEA75' : isDone ? '#FFFFFF' : '#D9B8FF'}
+                  />
+                  <span className="font-display font-extrabold text-[18px] leading-none tabular-nums">
+                    {String(item.number).padStart(2, '0')}
+                  </span>
+                  <span className="font-mono font-extrabold text-[9px] uppercase tracking-wider">
+                    {item.hasInvalidFormat ? 'FIX' : isDone ? 'DONE' : 'OPEN'}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </section>
 
         {showConfirm ? (
-          <section className="y2k-holo-frame y2k-prism-move">
-            <div className="y2k-window p-5 flex flex-col gap-4">
-              <h2 className="font-display font-extrabold text-[22px] sm:text-[24px] text-[#140B33] m-0">
-                Submit now? Official Attempt #1 locks forever.
-              </h2>
+          <section className="y2k-os-window">
+            <div className="y2k-os-bar bg-[#FF99D6] px-3.5 py-2 flex items-center justify-between">
+              <span className="font-mono font-extrabold text-[11px] tracking-[0.14em] text-[#2E1065] uppercase">
+                SUBMIT.EXE
+              </span>
+              <Y2KWindowControls showAll={false} />
+            </div>
+            <div className="p-5 flex flex-col gap-4 bg-white">
+              <div className="flex items-center gap-3.5">
+                <Y2KCyberBunny size={58} />
+                <h2 className="font-display font-extrabold text-[21px] sm:text-[24px] leading-tight text-[#2E1065] m-0">
+                  Submit now? Official Attempt #1 locks forever.
+                </h2>
+              </div>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <button
                   type="button"
                   onClick={() => setShowConfirm(false)}
-                  className="y2k-gel-btn min-h-[50px] px-5 bg-white font-display font-extrabold text-[16px] text-[#140B33] cursor-pointer"
+                  className="y2k-vec-btn min-h-[50px] px-5 bg-white font-display font-extrabold text-[16px] text-[#2E1065] cursor-pointer"
                 >
                   Go back
                 </button>
                 <button
                   type="button"
                   onClick={onConfirmSubmit}
-                  className="y2k-gel-btn min-h-[50px] px-7 font-display font-extrabold text-[17px] text-white flex items-center gap-2 cursor-pointer"
-                  style={{ background: 'linear-gradient(90deg, #FF2EA6 0%, #7B2FFF 55%, #0066FF 100%)' }}
+                  className="y2k-vec-btn min-h-[50px] px-7 bg-[#FF52B8] font-display font-extrabold text-[17px] text-white flex items-center gap-2 cursor-pointer"
                 >
                   <span>Submit</span>
                   <Send className="w-4 h-4 stroke-[2.8]" />
@@ -189,7 +262,7 @@ export function Y2KReviewScreen({
             <button
               type="button"
               onClick={onBackToLast}
-              className="y2k-gel-btn min-h-[52px] px-5 bg-white font-display font-extrabold text-[17px] text-[#140B33] flex items-center gap-2 cursor-pointer"
+              className="y2k-vec-btn min-h-[52px] px-5 bg-white font-display font-extrabold text-[17px] text-[#2E1065] flex items-center gap-2 cursor-pointer"
             >
               <ArrowLeft className="w-5 h-5 stroke-[3]" />
               <span>Back</span>
@@ -197,8 +270,7 @@ export function Y2KReviewScreen({
             <button
               type="button"
               onClick={() => setShowConfirm(true)}
-              className="y2k-gel-btn min-h-[52px] px-7 font-display font-extrabold text-[18px] text-[#140B33] flex items-center gap-2 cursor-pointer"
-              style={{ background: 'linear-gradient(90deg, #A8FF00 0%, #00FFA6 50%, #00E5FF 100%)' }}
+              className="y2k-vec-btn min-h-[52px] px-7 bg-[#6EF2DF] font-display font-extrabold text-[18px] text-[#2E1065] flex items-center gap-2 cursor-pointer"
             >
               <span>Submit</span>
               <Send className="w-4 h-4 stroke-[3]" />

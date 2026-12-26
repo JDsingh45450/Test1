@@ -289,227 +289,175 @@ body {
   .y2k-spin,
   .y2k-twinkle,
   .y2k-float,
-  .y2k-shimmer,
-  .y2k-prism-move {
+  .y2k-bob {
     animation: none !important;
   }
   .brutal-btn,
   .brutal-option,
   .brutal-input,
-  .y2k-gel-btn,
+  .y2k-vec-btn,
   .y2k-option {
     transition: none !important;
   }
 }
 
 /* =====================================================================
-   ULTRA Y2K DESIGN SYSTEM (13-Color Iridescent Cyber-Aqua Aesthetic)
+   PASTEL VECTOR Y2K INTERNET DESIGN SYSTEM
+   (14 Crisp Flat Colors · Electric Purple Outlines · Retro OS Widgets)
    ===================================================================== */
 :root {
-  --y2k-abyss: #0B0622;
-  --y2k-indigo: #261152;
-  --y2k-violet: #7B2FFF;
-  --y2k-blue: #0066FF;
-  --y2k-cyan: #00E5FF;
-  --y2k-mint: #00FFA6;
-  --y2k-lime: #A8FF00;
-  --y2k-yellow: #FFF000;
-  --y2k-tangerine: #FF7A00;
-  --y2k-coral: #FF4D6D;
-  --y2k-magenta: #FF2EA6;
-  --y2k-pink: #FF85E4;
-  --y2k-chrome: #E9EFFC;
+  --y2k-bg-blush: #FFE8F6;
+  --y2k-ink: #4A1D96;
+  --y2k-ink-dark: #2E1065;
+  --y2k-pink: #FF99D6;
+  --y2k-hot-pink: #FF52B8;
+  --y2k-aqua: #6EF2DF;
+  --y2k-cyan: #7CE8FF;
+  --y2k-lavender: #D9B8FF;
+  --y2k-periwinkle: #8E9BFF;
+  --y2k-purple: #6D28D9;
+  --y2k-yellow: #FFEA75;
+  --y2k-peach: #FFC199;
+  --y2k-mint-frost: #E2FFF9;
+  --y2k-lilac-cream: #F9F0FF;
 }
 
 .y2k-stage {
   position: relative;
   min-height: 100vh;
-  background-color: #130833;
+  background-color: #FFE8F6;
   background-image:
-    radial-gradient(circle at 12% 14%, rgba(255, 46, 166, 0.38) 0%, transparent 36%),
-    radial-gradient(circle at 88% 12%, rgba(0, 229, 255, 0.36) 0%, transparent 38%),
-    radial-gradient(circle at 78% 82%, rgba(168, 255, 0, 0.24) 0%, transparent 36%),
-    radial-gradient(circle at 18% 85%, rgba(123, 47, 255, 0.42) 0%, transparent 40%),
-    linear-gradient(rgba(0, 229, 255, 0.12) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 133, 228, 0.12) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 34px 34px, 34px 34px;
-  color: #140B33;
+    linear-gradient(rgba(109, 40, 217, 0.085) 1.5px, transparent 1.5px),
+    linear-gradient(90deg, rgba(109, 40, 217, 0.085) 1.5px, transparent 1.5px);
+  background-size: 28px 28px;
+  color: #2E1065;
 }
 
-/* Iridescent holographic foil border wrapper */
-.y2k-holo-frame {
-  padding: 4px;
-  border-radius: 22px;
-  background: linear-gradient(
-    130deg,
-    #00E5FF 0%,
-    #FF2EA6 22%,
-    #FFF000 40%,
-    #00FFA6 58%,
-    #7B2FFF 76%,
-    #FF7A00 90%,
-    #00E5FF 100%
-  );
-  background-size: 260% 260%;
-  box-shadow:
-    0 12px 32px rgba(0, 0, 0, 0.55),
-    0 0 24px rgba(0, 229, 255, 0.28),
-    0 0 36px rgba(255, 46, 166, 0.2);
-}
-
-.y2k-prism-move {
-  animation: y2k-gradient-shift 7s ease infinite;
-}
-
-@keyframes y2k-gradient-shift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-.y2k-window {
-  background: linear-gradient(180deg, #FFFFFF 0%, #EEF4FF 60%, #F7ECFF 100%);
-  border-radius: 18px;
-  border: 2px solid #FFFFFF;
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.95);
+/* Crisp flat vector OS window */
+.y2k-os-window {
+  border: 3px solid #5B21B6;
+  border-radius: 12px;
+  background-color: #FFFFFF;
+  box-shadow: 5px 5px 0 0 #5B21B6;
   overflow: hidden;
 }
 
-.y2k-chrome-bar {
-  position: relative;
-  border-bottom: 2px solid rgba(255, 255, 255, 0.65);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55), inset 0 -2px 6px rgba(0, 0, 0, 0.22);
+.y2k-os-window-sm {
+  border: 2.5px solid #5B21B6;
+  border-radius: 10px;
+  background-color: #FFFFFF;
+  box-shadow: 3.5px 3.5px 0 0 #5B21B6;
 }
 
-.y2k-chrome-bar::after {
-  content: "";
-  position: absolute;
-  inset: 0 0 52% 0;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.48), rgba(255, 255, 255, 0.06));
-  pointer-events: none;
+.y2k-os-bar {
+  border-bottom: 3px solid #5B21B6;
 }
 
-.y2k-orb {
-  width: 13px;
-  height: 13px;
-  border-radius: 9999px;
-  border: 1.5px solid rgba(20, 11, 51, 0.55);
-  box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.9), 0 1px 2px rgba(0, 0, 0, 0.35);
+/* Retro square window control buttons */
+.y2k-win-btn {
+  width: 22px;
+  height: 22px;
+  border: 2.5px solid #5B21B6;
+  border-radius: 4px;
+  background-color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #5B21B6;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 800;
+  font-size: 12px;
+  line-height: 1;
 }
 
-/* Glossy Aqua/Y2K gel capsule buttons */
-.y2k-gel-btn {
-  position: relative;
-  overflow: hidden;
-  border-radius: 9999px;
-  border: 2.5px solid #FFFFFF;
-  box-shadow:
-    0 5px 0 rgba(11, 6, 34, 0.65),
-    0 8px 20px rgba(0, 0, 0, 0.35),
-    inset 0 2px 1px rgba(255, 255, 255, 0.85),
-    inset 0 -4px 8px rgba(0, 0, 0, 0.22);
-  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 120ms ease;
+/* Crisp flat vector action buttons */
+.y2k-vec-btn {
+  border: 3px solid #5B21B6;
+  border-radius: 10px;
+  box-shadow: 4px 4px 0 0 #5B21B6;
+  transition: transform 100ms ease, box-shadow 100ms ease;
 }
 
-.y2k-gel-btn::before {
-  content: "";
-  position: absolute;
-  left: 8px;
-  right: 8px;
-  top: 3px;
-  height: 44%;
-  border-radius: 9999px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.08) 100%);
-  pointer-events: none;
+.y2k-vec-btn:hover:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 3px 3px 0 0 #5B21B6;
 }
 
-.y2k-gel-btn:hover:not(:disabled) {
-  transform: translateY(-2px) scale(1.01);
+.y2k-vec-btn:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 0 #5B21B6;
 }
 
-.y2k-gel-btn:active:not(:disabled) {
-  transform: translateY(3px);
-  box-shadow:
-    0 2px 0 rgba(11, 6, 34, 0.65),
-    0 4px 10px rgba(0, 0, 0, 0.3),
-    inset 0 2px 1px rgba(255, 255, 255, 0.75);
-}
-
-.y2k-gel-btn:disabled {
+.y2k-vec-btn:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
 
-/* Y2K sticker badge */
+/* Flat Y2K sticker / speech bubble tag */
 .y2k-sticker {
-  border: 2px solid #FFFFFF;
-  border-radius: 9999px;
-  box-shadow: 0 3px 0 rgba(11, 6, 34, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  border: 2.5px solid #5B21B6;
+  border-radius: 8px;
+  box-shadow: 2.5px 2.5px 0 0 #5B21B6;
 }
 
-/* Y2K metallic code terminal */
+/* Retro pastel code screen */
 .y2k-terminal {
-  border-radius: 16px;
-  border: 2.5px solid #00E5FF;
-  background: linear-gradient(180deg, #0E0829 0%, #190D40 100%);
-  box-shadow:
-    inset 0 0 18px rgba(0, 229, 255, 0.14),
-    0 6px 20px rgba(11, 6, 34, 0.45);
+  border: 3px solid #5B21B6;
+  border-radius: 10px;
+  background-color: #26144D;
+  box-shadow: 4px 4px 0 0 #8E9BFF;
   overflow: hidden;
 }
 
-/* Glossy Y2K option cards */
+/* Flat crisp option card */
 .y2k-option {
-  position: relative;
-  border-radius: 16px;
-  border: 2.5px solid rgba(20, 11, 51, 0.18);
-  background: linear-gradient(180deg, #FFFFFF 0%, #F2F7FF 100%);
-  box-shadow:
-    0 4px 0 rgba(38, 17, 82, 0.22),
-    inset 0 2px 0 #FFFFFF;
-  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 120ms ease, border-color 120ms ease;
+  border: 3px solid #5B21B6;
+  border-radius: 10px;
+  background-color: #FFFFFF;
+  box-shadow: 4px 4px 0 0 #5B21B6;
+  transition: transform 100ms ease, box-shadow 100ms ease, background-color 100ms ease;
 }
 
 .y2k-option:hover:not(.y2k-option-selected) {
-  transform: translateY(-2px);
-  border-color: #7B2FFF;
-  box-shadow:
-    0 6px 0 rgba(123, 47, 255, 0.28),
-    0 0 16px rgba(0, 229, 255, 0.28),
-    inset 0 2px 0 #FFFFFF;
+  background-color: #FFF4FB;
+  transform: translate(1px, 1px);
+  box-shadow: 3px 3px 0 0 #5B21B6;
 }
 
 .y2k-option-selected {
-  border-color: #FFFFFF;
-  background: linear-gradient(125deg, #00E5FF 0%, #A855F7 52%, #FF2EA6 100%);
-  color: #FFFFFF;
-  box-shadow:
-    0 5px 0 #261152,
-    0 0 20px rgba(255, 46, 166, 0.45),
-    inset 0 2px 1px rgba(255, 255, 255, 0.72);
-  transform: translateY(-1px);
+  background-color: #6EF2DF;
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 0 #5B21B6;
 }
 
-/* CD-ROM Spinning disc */
-.y2k-cd {
-  border-radius: 9999px;
-  background: conic-gradient(
-    from 0deg,
-    #E9EFFC,
-    #00E5FF,
-    #FF2EA6,
-    #FFF000,
-    #00FFA6,
-    #7B2FFF,
-    #FF85E4,
-    #E9EFFC
-  );
-  border: 2px solid #FFFFFF;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45), inset 0 0 8px rgba(255, 255, 255, 0.7);
+/* Subtle Y2K checkerboard accent */
+.y2k-checker {
+  background-image:
+    linear-gradient(45deg, #D9B8FF 25%, transparent 25%),
+    linear-gradient(-45deg, #D9B8FF 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #D9B8FF 75%),
+    linear-gradient(-45deg, transparent 75%, #D9B8FF 75%);
+  background-size: 12px 12px;
+  background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+  background-color: #FFFFFF;
+}
+
+/* Vector input field */
+.y2k-input {
+  border: 3px solid #5B21B6;
+  border-radius: 10px;
+  background-color: #FFFFFF;
+  color: #2E1065;
+  box-shadow: 4px 4px 0 0 #5B21B6;
+}
+
+.y2k-input:focus-visible {
+  outline: 3px solid #FF52B8;
+  outline-offset: 2px;
 }
 
 .y2k-spin {
-  animation: y2k-rotate 4.5s linear infinite;
+  animation: y2k-rotate 8s linear infinite;
 }
 
 @keyframes y2k-rotate {
@@ -518,12 +466,12 @@ body {
 }
 
 .y2k-twinkle {
-  animation: y2k-twinkle-anim 2s ease-in-out infinite;
+  animation: y2k-twinkle-anim 2.4s ease-in-out infinite;
 }
 
 @keyframes y2k-twinkle-anim {
-  0%, 100% { transform: scale(0.92) rotate(0deg); opacity: 0.9; }
-  50% { transform: scale(1.18) rotate(14deg); opacity: 1; }
+  0%, 100% { transform: scale(0.94); }
+  50% { transform: scale(1.12); }
 }
 
 .y2k-float {
@@ -532,24 +480,7 @@ body {
 
 @keyframes y2k-float-anim {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
+  50% { transform: translateY(-5px); }
 }
 
-.y2k-shimmer {
-  background-size: 220% 220%;
-  animation: y2k-gradient-shift 4.2s linear infinite;
-}
-
-.y2k-rainbow-bar {
-  background: linear-gradient(
-    90deg,
-    #FF2EA6 0%,
-    #FF7A00 18%,
-    #FFF000 34%,
-    #A8FF00 50%,
-    #00FFA6 66%,
-    #00E5FF 82%,
-    #7B2FFF 100%
-  );
-}
 

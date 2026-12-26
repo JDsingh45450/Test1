@@ -133,30 +133,32 @@ export function HubScreen({
               return (
                 <article key={test.id} className="brutal-card bg-white overflow-hidden">
                   <div
-                    className={`px-5 py-3.5 border-b-[4px] border-[#161616] flex flex-wrap items-center justify-between gap-2 ${
-                      isLocked && !isY2K ? 'bg-[#93E8BC]' : !isY2K ? accentBg(test.accent) : ''
-                    }`}
-                    style={
+                    className={`px-5 py-3.5 border-b-[4px] flex flex-wrap items-center justify-between gap-2 ${
                       isY2K
-                        ? {
-                            background:
-                              'linear-gradient(90deg, #00E5FF 0%, #7B2FFF 38%, #FF2EA6 72%, #FFF000 100%)',
-                          }
-                        : undefined
-                    }
+                        ? 'bg-[#FF99D6] border-[#5B21B6]'
+                        : isLocked
+                          ? 'bg-[#93E8BC] border-[#161616]'
+                          : `${accentBg(test.accent)} border-[#161616]`
+                    }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0 flex-wrap">
-                      <span className="bg-[#161616] text-[#FFF8E8] px-2 py-0.5 rounded-[6px] font-display font-extrabold text-[11px] uppercase tracking-wider shrink-0">
+                      <span
+                        className={`px-2 py-0.5 rounded-[6px] font-display font-extrabold text-[11px] uppercase tracking-wider shrink-0 ${
+                          isY2K
+                            ? 'bg-[#5B21B6] text-white'
+                            : 'bg-[#161616] text-[#FFF8E8]'
+                        }`}
+                      >
                         {test.kind === 'dpp' ? 'DPP' : 'TEST'}
                       </span>
                       {isY2K && (
-                        <span className="bg-white border-[2px] border-[#161616] text-[#140B33] px-2 py-0.5 rounded-full font-mono font-bold text-[10px] tracking-wider shrink-0">
-                          Y2K ULTRA
+                        <span className="bg-[#6EF2DF] border-[2px] border-[#5B21B6] text-[#2E1065] px-2 py-0.5 rounded-[6px] font-mono font-extrabold text-[10px] tracking-wider shrink-0">
+                          Y2K
                         </span>
                       )}
                       <h2
                         className={`font-display font-extrabold text-[21px] sm:text-[23px] m-0 break-words ${
-                          isY2K ? 'text-white drop-shadow-[0_2px_0_rgba(20,11,51,0.65)]' : 'text-[#161616]'
+                          isY2K ? 'text-[#2E1065]' : 'text-[#161616]'
                         }`}
                       >
                         {test.title}

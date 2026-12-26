@@ -203,20 +203,12 @@ export function QuizRunner({
       <div
         className={
           isY2K
-            ? 'w-full border-b-[2px] border-white/60 px-4 py-2.5 flex items-center justify-between gap-2'
+            ? `w-full border-b-[3px] border-[#5B21B6] px-3.5 sm:px-5 py-2 flex items-center justify-between gap-2 ${
+                mode === 'practice' ? 'bg-[#7CE8FF]' : 'bg-[#D9B8FF]'
+              }`
             : `w-full border-b-[4px] border-[#161616] px-4 py-2 flex items-center justify-between gap-2 ${
                 mode === 'practice' ? 'bg-[#C3ACFF]' : 'bg-[#FFDE38]'
               }`
-        }
-        style={
-          isY2K
-            ? {
-                background:
-                  mode === 'practice'
-                    ? 'linear-gradient(90deg, #1E0B4B 0%, #7B2FFF 55%, #00E5FF 100%)'
-                    : 'linear-gradient(90deg, #130833 0%, #FF2EA6 48%, #7B2FFF 100%)',
-              }
-            : undefined
         }
       >
         <button
@@ -224,7 +216,7 @@ export function QuizRunner({
           onClick={onExit}
           className={
             isY2K
-              ? 'y2k-gel-btn h-9 px-3.5 bg-white font-display font-extrabold text-[13px] text-[#140B33] flex items-center gap-1.5 cursor-pointer shrink-0'
+              ? 'y2k-vec-btn h-9 px-3 bg-white font-display font-extrabold text-[13px] text-[#2E1065] flex items-center gap-1.5 cursor-pointer shrink-0'
               : 'h-9 px-3 rounded-[9px] border-[2.5px] border-[#161616] bg-white font-display font-extrabold text-[13px] text-[#161616] flex items-center gap-1.5 cursor-pointer shrink-0'
           }
         >
@@ -235,7 +227,7 @@ export function QuizRunner({
         <div className="flex items-center gap-2 min-w-0">
           <span
             className={`font-display font-extrabold text-[13px] sm:text-[14px] truncate ${
-              isY2K ? 'text-white' : 'text-[#161616]'
+              isY2K ? 'text-[#2E1065]' : 'text-[#161616]'
             }`}
           >
             {test.title}
@@ -243,7 +235,7 @@ export function QuizRunner({
           <span
             className={`px-2 py-0.5 font-display font-extrabold text-[11px] flex items-center gap-1 shrink-0 ${
               isY2K
-                ? 'y2k-sticker bg-[#FFF000] text-[#140B33]'
+                ? 'y2k-sticker bg-[#FFEA75] text-[#2E1065]'
                 : 'rounded-[6px] bg-[#161616] text-white'
             }`}
           >
