@@ -11,6 +11,9 @@ import { ResultsScreen } from './ResultsScreen';
 import { Y2KQuizScreen } from './y2k/Y2KQuizScreen';
 import { Y2KReviewScreen } from './y2k/Y2KReviewScreen';
 import { Y2KResultsScreen } from './y2k/Y2KResultsScreen';
+import { NewspaperQuizScreen } from './newspaper/NewspaperQuizScreen';
+import { NewspaperReviewScreen } from './newspaper/NewspaperReviewScreen';
+import { NewspaperResultsScreen } from './newspaper/NewspaperResultsScreen';
 
 export type QuizMode = 'official' | 'practice' | 'view_official';
 
@@ -40,6 +43,7 @@ export function QuizRunner({
   onStartPractice,
 }: QuizRunnerProps) {
   const isY2K = test.theme === 'y2k';
+  const isNewspaper = test.theme === 'newspaper';
   const [questionIndex, setQuestionIndex] = useState(0);
   const [subpartIndex, setSubpartIndex] = useState(0);
   const [slideDirection, setSlideDirection] = useState<'next' | 'prev'>('next');
@@ -173,6 +177,22 @@ export function QuizRunner({
     const modeLabel =
       mode === 'practice' ? 'Practice Run (Unranked)' : 'Official Attempt #1';
 
+    if (isNewspaper) {
+      return (
+        <NewspaperResultsScreen
+          name={displayName}
+          submittedAt={submittedAt}
+          grading={grading}
+          testTitle={test.title}
+          modeLabel={modeLabel}
+          solutionVideoUrl={test.solutionVideoUrl}
+          solutionVideoLabel={test.solutionVideoLabel}
+          onBackToHub={onExit}
+          onPracticeAgain={onStartPractice}
+        />
+      );
+    }
+
     if (isY2K) {
       return (
         <Y2KResultsScreen
@@ -209,22 +229,26 @@ export function QuizRunner({
       {/* Mode top bar themed to match the test */}
       <div
         className={
-          isY2K
-            ? `w-full border-b-[3px] border-[#5B21B6] px-3.5 sm:px-5 py-2 flex items-center justify-between gap-2 ${
-                mode === 'practice' ? 'bg-[#7CE8FF]' : 'bg-[#D9B8FF]'
-              }`
-            : `w-full border-b-[3.5px] border-[#181615] px-4 py-2 flex items-center justify-between gap-2 ${
-                mode === 'practice' ? 'bg-[#99C4D2]' : 'bg-[#E8A87C]'
-              }`
+          isNewspaper
+            ? 'w-full border-b-[3px] border-[#000000] bg-[#FFFFFF] px-3.5 sm:px-5 py-2 flex items-center justify-between gap-2'
+            : isY2K
+              ? `w-full border-b-[3px] border-[#5B21B6] px-3.5 sm:px-5 py-2 flex items-center justify-between gap-2 ${
+                  mode === 'practice' ? 'bg-[#7CE8FF]' : 'bg-[#D9B8FF]'
+                }`
+              : `w-full border-b-[3.5px] border-[#181615] px-4 py-2 flex items-center justify-between gap-2 ${
+                  mode === 'practice' ? 'bg-[#99C4D2]' : 'bg-[#E8A87C]'
+                }`
         }
       >
         <button
           type="button"
           onClick={onExit}
           className={
-            isY2K
-              ? 'y2k-vec-btn h-9 px-3 bg-white font-display font-extrabold text-[13px] text-[#2E1065] flex items-center gap-1.5 cursor-pointer shrink-0'
-              : 'h-9 px-3 rounded-[9px] border-[2.5px] border-[#161616] bg-white font-display font-extrabold text-[13px] text-[#161616] flex items-center gap-1.5 cursor-pointer shrink-0'
+            isNewspaper
+              ? 'news-btn h-9 px-3 news-font-wire font-extrabold text-[12px] uppercase tracking-wider flex items-center gap-1.5 cursor-pointer shrink-0'
+              : isY2K
+                ? 'y2k-vec-btn h-9 px-3 bg-white font-display font-extrabold text-[13px] text-[#2E1065] flex items-center gap-1.5 cursor-pointer shrink-0'
+                : 'h-9 px-3 rounded-[9px] border-[2.5px] border-[#161616] bg-white font-display font-extrabold text-[13px] text-[#161616] flex items-center gap-1.5 cursor-pointer shrink-0'
           }
         >
           <ArrowLeft className="w-4 h-4 stroke-[3]" />
@@ -233,17 +257,23 @@ export function QuizRunner({
 
         <div className="flex items-center gap-2 min-w-0">
           <span
-            className={`font-display font-extrabold text-[13px] sm:text-[14px] truncate ${
-              isY2K ? 'text-[#2E1065]' : 'text-[#161616]'
+            className={`truncate ${
+              isNewspaper
+                ? 'news-font-headline font-black text-[14px] sm:text-[15px] text-[#000000]'
+                : `font-display font-extrabold text-[13px] sm:text-[14px] ${
+                    isY2K ? 'text-[#2E1065]' : 'text-[#161616]'
+                  }`
             }`}
           >
             {test.title}
           </span>
           <span
-            className={`px-2 py-0.5 font-display font-extrabold text-[11px] flex items-center gap-1 shrink-0 ${
-              isY2K
-                ? 'y2k-sticker bg-[#FFEA75] text-[#2E1065]'
-                : 'rounded-[6px] bg-[#161616] text-white'
+            className={`px-2 py-0.5 flex items-center gap-1 shrink-0 ${
+              isNewspaper
+                ? 'bg-[#000000] text-[#FFFFFF] news-font-wire font-extrabold text-[10px] uppercase tracking-wider border border-[#000000]'
+                : isY2K
+                  ? 'y2k-sticker bg-[#FFEA75] text-[#2E1065] font-display font-extrabold text-[11px]'
+                  : 'rounded-[6px] bg-[#161616] text-white font-display font-extrabold text-[11px]'
             }`}
           >
             {mode === 'practice' ? (
@@ -261,7 +291,41 @@ export function QuizRunner({
         </div>
       </div>
 
-      {isY2K ? (
+      {isNewspaper ? (
+        view === 'review' ? (
+          <NewspaperReviewScreen
+            name={learnerName}
+            testTitle={test.title}
+            questions={test.questions}
+            rawAnswers={rawAnswers}
+            storageError={submitError}
+            onJumpToQuestion={(idx) => {
+              setQuestionIndex(idx);
+              setSubpartIndex(0);
+              setView('quiz');
+            }}
+            onBackToLast={() => {
+              setQuestionIndex(test.questions.length - 1);
+              setSubpartIndex(0);
+              setView('quiz');
+            }}
+            onConfirmSubmit={() => void handleConfirmSubmit()}
+          />
+        ) : (
+          <NewspaperQuizScreen
+            testTitle={test.title}
+            question={test.questions[questionIndex]}
+            questionIndex={questionIndex}
+            totalQuestions={test.questions.length}
+            slideDirection={slideDirection}
+            rawAnswer={rawAnswers[test.questions[questionIndex].id]}
+            storageError={submitError}
+            onChangeAnswer={handleChangeAnswer}
+            onBack={handleBack}
+            onNext={handleNext}
+          />
+        )
+      ) : isY2K ? (
         view === 'review' ? (
           <Y2KReviewScreen
             name={learnerName}

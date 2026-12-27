@@ -130,6 +130,7 @@ export function HubScreen({
             const completedCount = tests.filter((t) => myScoresByTest.has(t.id)).length;
             const totalMarks = tests.reduce((sum, t) => sum + t.maxScore, 0);
             const hasY2K = tests.some((t) => t.theme === 'y2k');
+            const hasNews = tests.some((t) => t.theme === 'newspaper');
             const theme = FOLDER_THEMES[idx % FOLDER_THEMES.length];
 
             return (
@@ -146,7 +147,7 @@ export function HubScreen({
                   size={54}
                   className="absolute -top-4 -right-3 z-20"
                 >
-                  {hasY2K ? 'Y2K!' : `${tests.length}X`}
+                  {hasY2K && !hasNews ? 'Y2K!' : `${tests.length}X`}
                 </BrutalStickerBurst>
 
                 <div
@@ -217,33 +218,46 @@ export function HubScreen({
               const officialScore = myScoresByTest.get(test.id);
               const isLocked = Boolean(officialScore);
               const isY2K = test.theme === 'y2k';
+              const isNewspaper = test.theme === 'newspaper';
 
               return (
                 <article
                   key={test.id}
-                  className="brutal-pop-in brutal-card bg-[#FFFCF7] overflow-hidden relative"
+                  className={`brutal-pop-in overflow-hidden relative ${
+                    isNewspaper
+                      ? 'news-box-thick bg-[#FFFFFF]'
+                      : 'brutal-card bg-[#FFFCF7]'
+                  }`}
                   style={{ animationDelay: `${tIdx * 80}ms` }}
                 >
                   <div
                     className={`px-4 sm:px-5 py-3.5 border-b-[3.5px] flex flex-wrap items-center justify-between gap-2 ${
-                      isY2K
-                        ? 'bg-[#FF99D6] border-[#5B21B6]'
-                        : isLocked
-                          ? 'bg-[#1E5641] border-[#181615]'
-                          : 'bg-[#C85A32] border-[#181615]'
+                      isNewspaper
+                        ? 'bg-[#000000] border-[#000000]'
+                        : isY2K
+                          ? 'bg-[#FF99D6] border-[#5B21B6]'
+                          : isLocked
+                            ? 'bg-[#1E5641] border-[#181615]'
+                            : 'bg-[#C85A32] border-[#181615]'
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0 flex-wrap">
                       <span
-                        className={`px-2 py-0.5 rounded-[6px] font-mono font-extrabold text-[11px] uppercase tracking-wider shrink-0 ${
-                          isY2K
-                            ? 'bg-[#5B21B6] text-white'
-                            : 'bg-[#DFD4C2] text-[#181615]'
+                        className={`px-2 py-0.5 font-mono font-extrabold text-[11px] uppercase tracking-wider shrink-0 ${
+                          isNewspaper
+                            ? 'bg-[#FFFFFF] text-[#000000] border border-[#FFFFFF]'
+                            : isY2K
+                              ? 'rounded-[6px] bg-[#5B21B6] text-white'
+                              : 'rounded-[6px] bg-[#DFD4C2] text-[#181615]'
                         }`}
                       >
                         {test.kind === 'dpp' ? 'DPP' : 'TEST'}
                       </span>
-                      {isY2K ? (
+                      {isNewspaper ? (
+                        <span className="border border-[#FFFFFF] text-[#FFFFFF] px-2 py-0.5 font-mono font-extrabold text-[10px] tracking-[0.14em] uppercase shrink-0">
+                          PRESS B&amp;W
+                        </span>
+                      ) : isY2K ? (
                         <span className="bg-[#6EF2DF] border-[2px] border-[#5B21B6] text-[#2E1065] px-2 py-0.5 rounded-[6px] font-mono font-extrabold text-[10px] tracking-wider shrink-0">
                           Y2K
                         </span>
@@ -253,8 +267,12 @@ export function HubScreen({
                         </span>
                       )}
                       <h2
-                        className={`font-display font-extrabold text-[21px] sm:text-[24px] m-0 break-words ${
-                          isY2K ? 'text-[#2E1065]' : 'text-[#FFFCF7]'
+                        className={`m-0 break-words ${
+                          isNewspaper
+                            ? 'news-font-headline font-black text-[22px] sm:text-[26px] text-[#FFFFFF]'
+                            : `font-display font-extrabold text-[21px] sm:text-[24px] ${
+                                isY2K ? 'text-[#2E1065]' : 'text-[#FFFCF7]'
+                              }`
                         }`}
                       >
                         {test.title}
@@ -264,10 +282,12 @@ export function HubScreen({
                     <div className="flex items-center gap-2">
                       {isLocked && officialScore ? (
                         <span
-                          className={`bg-[#FFFCF7] border-[3px] rounded-[8px] px-2.5 py-0.5 font-display font-extrabold text-[14px] flex items-center gap-1.5 tabular-nums ${
-                            isY2K
-                              ? 'border-[#5B21B6] text-[#2E1065]'
-                              : 'border-[#181615] text-[#181615]'
+                          className={`bg-[#FFFFFF] border-[2.5px] px-2.5 py-0.5 font-display font-extrabold text-[14px] flex items-center gap-1.5 tabular-nums ${
+                            isNewspaper
+                              ? 'border-[#FFFFFF] text-[#000000]'
+                              : isY2K
+                                ? 'rounded-[8px] border-[#5B21B6] text-[#2E1065]'
+                                : 'rounded-[8px] border-[#181615] text-[#181615]'
                           }`}
                         >
                           <Lock className="w-3.5 h-3.5 stroke-[3]" />
@@ -277,10 +297,12 @@ export function HubScreen({
                         </span>
                       ) : (
                         <span
-                          className={`bg-[#FFFCF7] border-[3px] rounded-[8px] px-2.5 py-0.5 font-display font-extrabold text-[14px] tabular-nums ${
-                            isY2K
-                              ? 'border-[#5B21B6] text-[#2E1065]'
-                              : 'border-[#181615] text-[#181615]'
+                          className={`bg-[#FFFFFF] border-[2.5px] px-2.5 py-0.5 font-display font-extrabold text-[14px] tabular-nums ${
+                            isNewspaper
+                              ? 'border-[#FFFFFF] text-[#000000] news-font-wire text-[12px]'
+                              : isY2K
+                                ? 'rounded-[8px] border-[#5B21B6] text-[#2E1065]'
+                                : 'rounded-[8px] border-[#181615] text-[#181615]'
                           }`}
                         >
                           {formatMarksLabel(test.maxScore)}
@@ -289,33 +311,63 @@ export function HubScreen({
                     </div>
                   </div>
 
-                  {!isY2K && (
+                  {isNewspaper ? (
+                    <div className="news-hatch h-2.5 w-full border-b-[2px] border-[#000000]" aria-hidden="true" />
+                  ) : !isY2K ? (
                     <div
                       className="h-2.5 w-full brutal-stripes-sky brutal-stripe-move border-b-[3px] border-[#181615]"
                       aria-hidden="true"
                     />
-                  )}
+                  ) : null}
 
                   <div className="p-4 sm:p-5 flex flex-col gap-4 relative">
-                    {!isY2K && (
+                    {!isY2K && !isNewspaper && (
                       <div className="hidden sm:block absolute top-4 right-4 opacity-90 pointer-events-none">
                         <BrutalStripedCircle size={48} stripeColor="#99C4D2" />
                       </div>
                     )}
 
-                    <p className="font-sans font-bold text-[15px] leading-[1.45] text-[#4A443F] m-0 sm:pr-14">
+                    <p
+                      className={`m-0 ${
+                        isNewspaper
+                          ? 'news-font-body text-[14px] sm:text-[15px] leading-[1.5] text-[#000000]'
+                          : 'font-sans font-bold text-[15px] leading-[1.45] text-[#4A443F] sm:pr-14'
+                      }`}
+                    >
                       {test.description}
                     </p>
 
-                    <div className="flex flex-wrap items-center gap-2 text-[12px] font-mono font-extrabold text-[#181615]">
-                      <span className="bg-[#DFD4C2] border-[2px] border-[#181615] rounded-[6px] px-2 py-0.5">
+                    <div
+                      className={`flex flex-wrap items-center gap-2 text-[12px] font-mono font-extrabold ${
+                        isNewspaper ? 'text-[#000000]' : 'text-[#181615]'
+                      }`}
+                    >
+                      <span
+                        className={`px-2 py-0.5 border-[2px] ${
+                          isNewspaper
+                            ? 'bg-[#FFFFFF] border-[#000000]'
+                            : 'bg-[#DFD4C2] border-[#181615] rounded-[6px]'
+                        }`}
+                      >
                         {test.questions.length} Qs
                       </span>
-                      <span className="bg-[#DFD4C2] border-[2px] border-[#181615] rounded-[6px] px-2 py-0.5">
+                      <span
+                        className={`px-2 py-0.5 border-[2px] ${
+                          isNewspaper
+                            ? 'bg-[#FFFFFF] border-[#000000]'
+                            : 'bg-[#DFD4C2] border-[#181615] rounded-[6px]'
+                        }`}
+                      >
                         {formatMarksLabel(test.maxScore)}
                       </span>
                       {isLocked && officialScore && (
-                        <span className="bg-[#A8BC44] border-[2px] border-[#181615] rounded-[6px] px-2 py-0.5">
+                        <span
+                          className={`px-2 py-0.5 border-[2px] ${
+                            isNewspaper
+                              ? 'bg-[#000000] text-[#FFFFFF] border-[#000000]'
+                              : 'bg-[#A8BC44] border-[#181615] rounded-[6px]'
+                          }`}
+                        >
                           Attempt #1: {officialScore.percentage.toFixed(1)}%
                         </span>
                       )}
@@ -326,7 +378,11 @@ export function HubScreen({
                         <button
                           type="button"
                           onClick={() => onStartOfficial(test)}
-                          className="brutal-btn brutal-focus min-h-[54px] px-6 bg-[#164452] font-display font-extrabold text-[18px] text-[#FFFCF7] flex items-center gap-2 cursor-pointer"
+                          className={
+                            isNewspaper
+                              ? 'news-btn-ink min-h-[54px] px-6 news-font-headline font-black text-[17px] uppercase tracking-wide flex items-center gap-2 cursor-pointer'
+                              : 'brutal-btn brutal-focus min-h-[54px] px-6 bg-[#164452] font-display font-extrabold text-[18px] text-[#FFFCF7] flex items-center gap-2 cursor-pointer'
+                          }
                         >
                           <Play className="w-5 h-5 stroke-[3]" />
                           <span>Start Official Test</span>
@@ -336,7 +392,11 @@ export function HubScreen({
                           <button
                             type="button"
                             onClick={() => onViewReport(test)}
-                            className="brutal-btn brutal-focus min-h-[52px] px-5 bg-[#4B6CB7] font-display font-extrabold text-[16px] text-[#FFFCF7] flex items-center gap-2 cursor-pointer"
+                            className={
+                              isNewspaper
+                                ? 'news-btn-ink min-h-[52px] px-5 news-font-headline font-black text-[15px] uppercase flex items-center gap-2 cursor-pointer'
+                                : 'brutal-btn brutal-focus min-h-[52px] px-5 bg-[#4B6CB7] font-display font-extrabold text-[16px] text-[#FFFCF7] flex items-center gap-2 cursor-pointer'
+                            }
                           >
                             <FileText className="w-4.5 h-4.5 stroke-[2.8]" />
                             <span>View Official Report</span>
@@ -344,7 +404,11 @@ export function HubScreen({
                           <button
                             type="button"
                             onClick={() => onPracticeAgain(test)}
-                            className="brutal-btn brutal-focus min-h-[52px] px-5 bg-[#7A9A6B] font-display font-extrabold text-[16px] text-[#181615] flex items-center gap-2 cursor-pointer"
+                            className={
+                              isNewspaper
+                                ? 'news-btn min-h-[52px] px-5 news-font-headline font-black text-[15px] uppercase flex items-center gap-2 cursor-pointer'
+                                : 'brutal-btn brutal-focus min-h-[52px] px-5 bg-[#7A9A6B] font-display font-extrabold text-[16px] text-[#181615] flex items-center gap-2 cursor-pointer'
+                            }
                           >
                             <RefreshCw className="w-4.5 h-4.5 stroke-[2.8]" />
                             <span>Practice Again</span>
@@ -354,7 +418,11 @@ export function HubScreen({
                               href={test.solutionVideoUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="brutal-btn brutal-focus min-h-[52px] px-5 bg-[#C85A32] font-display font-extrabold text-[16px] text-[#FFFCF7] flex items-center gap-2 no-underline"
+                              className={
+                                isNewspaper
+                                  ? 'news-btn min-h-[52px] px-5 news-font-headline font-black text-[15px] uppercase flex items-center gap-2 no-underline'
+                                  : 'brutal-btn brutal-focus min-h-[52px] px-5 bg-[#C85A32] font-display font-extrabold text-[16px] text-[#FFFCF7] flex items-center gap-2 no-underline'
+                              }
                             >
                               <PlayCircle className="w-4.5 h-4.5 stroke-[2.8]" />
                               <span>Solution Video</span>
@@ -366,7 +434,11 @@ export function HubScreen({
                       <button
                         type="button"
                         onClick={() => onOpenLeaderboard(test.id)}
-                        className="brutal-btn brutal-focus min-h-[52px] px-4 bg-[#E8A87C] font-display font-extrabold text-[15px] text-[#181615] flex items-center gap-2 cursor-pointer"
+                        className={
+                          isNewspaper
+                            ? 'news-btn min-h-[52px] px-4 news-font-headline font-black text-[14px] uppercase flex items-center gap-2 cursor-pointer'
+                            : 'brutal-btn brutal-focus min-h-[52px] px-4 bg-[#E8A87C] font-display font-extrabold text-[15px] text-[#181615] flex items-center gap-2 cursor-pointer'
+                        }
                       >
                         <Trophy className="w-4 h-4 stroke-[2.8]" />
                         <span>Marks</span>

@@ -1,5 +1,6 @@
 import { BASIC_C_TEST } from './folder-2/basic-c-test';
 import { DPP_1_DATA_TYPES_AND_OPERATOR } from './c-programming/dpp-1-data-types-and-operator';
+import { CONTROL_FLOW_STATEMENT_1 } from './c-programming/control-flow-statement-1';
 import { TestDefinition, TestFolder } from './types';
 
 export type { FolderAccent, TestDefinition, TestFolder, TestKind, TestTheme } from './types';
@@ -30,6 +31,7 @@ export const TEST_FOLDERS: TestFolder[] = [
 export const TESTS: TestDefinition[] = [
   BASIC_C_TEST,
   DPP_1_DATA_TYPES_AND_OPERATOR,
+  CONTROL_FLOW_STATEMENT_1,
 ];
 
 export function getFolderById(folderId: string): TestFolder | undefined {
