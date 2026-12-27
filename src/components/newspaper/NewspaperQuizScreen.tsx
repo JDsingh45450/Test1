@@ -126,7 +126,11 @@ export function NewspaperQuizScreen({
         )}
 
         {/* Main Broadsheet Front-Page Article Card */}
-        <div key={question.id} className={`${slideAnim}`}>
+        <div
+          id="news-page-section"
+          key={question.id}
+          className={`${slideAnim} scroll-mt-3 sm:scroll-mt-4`}
+        >
           <NewsRegistrationMarks>
             <article className="news-box-thick bg-[#FFFFFF] overflow-hidden">
               {/* Engraved Graphic Ribbon */}

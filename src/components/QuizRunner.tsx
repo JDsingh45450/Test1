@@ -88,12 +88,28 @@ export function QuizRunner({
     }
   }, [mode, view, rawAnswers, test.id, uid]);
 
-  // Always reset viewport to the top when moving between questions, subparts, or views
+  // Keep full top view on Q1 / review / results / other tests.
+  // On newspaper edition pages Q2+, jump directly to the PAGE section card
+  // so learners can focus on the question (and scroll up anytime for the masthead).
   useLayoutEffect(() => {
+    if (isNewspaper && view === 'quiz' && questionIndex > 0) {
+      const target = document.getElementById('news-page-section');
+      if (target) {
+        const margin = window.innerWidth >= 640 ? 16 : 12;
+        const targetY = Math.max(
+          0,
+          Math.round(target.getBoundingClientRect().top + window.scrollY - margin)
+        );
+        window.scrollTo({ top: targetY, left: 0, behavior: 'auto' });
+        document.documentElement.scrollTop = targetY;
+        document.body.scrollTop = targetY;
+        return;
+      }
+    }
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
-  }, [questionIndex, subpartIndex, view]);
+  }, [isNewspaper, questionIndex, subpartIndex, view]);
 
   const handleChangeAnswer = (questionId: string, value: RawAnswerValue) => {
     setRawAnswers((prev) => ({ ...prev, [questionId]: value }));
